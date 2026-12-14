@@ -1,0 +1,86 @@
+# dsh-plugin-doc-work
+
+doc-work（办公文档作业技能）的 DeepSeek Harness 插件封装。装完即用：
+不需要从 GitHub 取源、不需要设置任何环境变量、不需要手工往技能目录放文件。
+
+## 版本绑定
+
+payload 的 doc-work 树 ＝ 上游 v0.1.2（commit fb0a5c7）去掉 `fixtures/` 与 `tools/`，52 文件 / 356,437 B，与 git 树逐字节一致。
+**上游发新版必须同步重打本插件**——两边漂了没人知道。
+
+## 装好之后
+
+- 技能自动出现在插件页/技能目录（触发条件：任务涉及 .docx/.pptx/.xlsx/.pdf 的制作、修改、转换、核验、内容提取）。
+- 落点：`~/.dsh/skills/doc-work`（DSH 用户技能根，默认发现根——本插件不写 `customSkillDirs`）。
+- 装完想验本机可用通道，跑一句（约 5-30 秒，Word 试探可能到分钟级）：`pwsh -File "$HOME\.dsh\skills\doc-work\scripts\docwk.ps1" doctor`——一条命令打印 WORD_COM / KIT / SOFFICE / PYLIBS / PDFLIBS 与推荐通道。插件不做自动首启自检：宿主内 spawn shell 属无控制台场景，与用户交互入口不同源，凭证会失真（详见 index.js 头注 5）。
+- 插件不联网、不装任何东西；PDF 扩展补齐只在用户显式跑 setup_pdf 时发生。
+- 生效需要重启一次 DSH（与市场安装的重启要求一致，无额外步骤）。
+
+## 两档能力
+
+| 档位 | 覆盖 | 条件 |
+|---|---|---|
+| 装完即用 | Word/PPT/Excel 全套作业 + PDF 基础读取（走 DSH 捆绑 Python 自带的 python-docx / python-pptx / openpyxl / pypdf 等） | 无需任何安装 |
+| 一键补齐 | PDF 扩展：PyMuPDF / pdf2docx / pdfplumber / rapidocr（离线 OCR）/ reportlab / docxtpl | 跑一次下面的 setup_pdf 脚本 |
+
+```powershell
+# 一键补齐（PowerShell 5.1 或 7 均可；解释器自动发现，装进 pip --user，路径由 python 自算，全程无环境变量）
+pwsh -File "$HOME\.dsh\skills\doc-work\scripts\setup_pdf.ps1"
+# 默认阿里源；脚本内置 阿里→清华→默认 PyPI 三源回退，全部失败才报错（清华可能缺较新 wheel，实测 2026-12）。
+pwsh -File "$HOME\.dsh\skills\doc-work\scripts\setup_pdf.ps1" -Index ""
+```
+
+脚本会打印所用解释器、包清单、落盘体积（MB）与逐库 import 结果；跑完用 `docwk.ps1 doctor` 复核，应显示 PDFLIBS=ok。
+
+**约定：一切命令走 `docwk.ps1` 入口，不要直接调 `docwk.py` 或裸 `python`**——`docwk.py` 跟随调起它的解释器，直接 `python` 会撞上「PATH 里那套没装依赖」的经典坑（`docwk.ps1` 按 DOC_WORK_PYTHON → PATH → 宿主捆绑解释器的顺序自发现，DSH 派生子进程里这两个环境变量实测都在）。
+
+## PowerShell 版本
+
+- `setup_pdf.ps1` 与 `docwk.ps1` 在 Windows PowerShell 5.1 与 pwsh 7 下均可用（payload＝上游 v0.1.3，两壳实测 doctor 皆 rc=0）。
+- 历史坑：上游 v0.1.2 及以前的 `docwk.ps1` 在 **5.1** 下会假报 `NO_PYTHON`（5.1 传原生参数会切坏 python 片段里的内层双引号）。若你在旧副本上见到「没找到可用的 Python」而机器上明明有，升级本插件即解。
+
+## 升级与一致性
+
+- 材料化带内容戳：戳合时重启 N 次都零改写（**不扫描、不清孤儿**，这是设计）；仅插件升级（payload 变更）那一次做覆盖式同步 + 清孤儿。
+
+
+- `fixtures/` 与 `_tmp/`（用户现造样本/任务中间产物）即使插件升级也永不清理。
+- 机器上已有现成 PDF 库（如宿主工作区常驻 `工具/doc-pylibs`、`DOC_WORK_LIBS`、仓库 `libs/`）时，`setup_pdf.ps1` 预检直接放行，不重复下载。
+
+## 不经 npm 的取用方式（GitHub）
+
+本仓库与 npm 包内容同源（payload 即上游 doc-work 某版检出的仓库树）。想绕开 npm 发布链：
+
+- **已实测可用**：下载本仓库（或 releases 里的 tarball）解压，再用官方 `plugin_manager install_bundle target=<本包目录绝对路径>` 安装，重启后生效。
+- **尚未实测**：市场安装层走 pnpm 源，`github:12lai12/dsh-plugin-doc-work` 这类规格市场代码是支持的；但 DSH 的 bundle 声明层（`dsh.profile.bundles`）能否直接吃 `github:` 规格我没验过，写在这里只是线索，别当承诺转述。
+
+## 卸载
+
+1. 市场里卸载本插件（常规流程，重启后生效）。
+2. 删除 `~/.dsh/skills/doc-work`。运行中的 DSH 对被监视目录持有句柄，整目录删除若被拒绝，
+   先把里面内容删空（根目录内删文件不受影响），空目录在重启后即自由删除。
+
+## 撞名保护
+
+若 `~/.dsh/skills/doc-work` 已存在且不是本插件材料化的（无戳），插件**不会覆盖或删除**它，
+心跳 `~/.dsh/dsh-plugin-doc-work/heartbeat.json` 会记 `action: conflict`（本机装了个"寂寞"是保护在做事，不是 bug）。处置：自行改名/移走该目录后重启。
+
+## 装不上/「版本被弃用或从未发布」
+
+国内区域市场经 npmmirror 同步新包，存在滞后。校验与手动触发（把包名换成 dsh-plugin-doc-work）：
+
+```powershell
+# 1) 看镜像上有没有
+Invoke-RestMethod https://registry.npmmirror.com/dsh-plugin-doc-work
+# 2) 没有则请求同步（注意是 PUT /-/package/<pkg>/syncs，不是 /<pkg>/sync）
+Invoke-RestMethod -Method Put https://registry.npmmirror.com/-/package/dsh-plugin-doc-work/syncs
+# 3) 稍候重试安装
+```
+
+## 已知限制
+
+- 安装/升级后需重启 DSH 才装载新技能（技能发现按会话快照）。
+- 插件本体不代跑 setup_pdf（不联网、不装包是刻意边界）；一键脚本在技能目录里，一条命令的事。
+- 版式判真值仍以本机 Microsoft Word 为准（技能自带通道判定：Word COM → LibreOffice Kit → 系统 LibreOffice，降级会打印 CHANNEL=）。
+
+技能本体的行为、判据与坑位说明见仓库 README 与其 SKILL.md（本插件按内容戳原样分发）。

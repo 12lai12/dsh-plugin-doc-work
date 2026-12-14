@@ -1,0 +1,11 @@
+# dsh-plugin-doc-work — 把 payload/doc-work 材料化到用户技能根的挂载声明
+# config 两字段均可留空（留空=自动推导，安装即用的默认路径）：
+#   skillDir   技能落点目录（默认 <DSH_HOME 或 ~/.dsh>/skills/doc-work，属 skill provider 默认发现根，
+#              不走 customSkillDirs——绝不要把默认值改成 profiles\...\node_modules 下，watch 句柄会钉死升级链）
+#   heartbeat  心跳 JSON（默认 <dshHome>/dsh-plugin-doc-work/heartbeat.json；排障用，看 action/dest）
+- insert:
+    - id: doc-work-plugin
+      name: dsh-plugin-doc-work
+      config:
+        skillDir: ''
+        heartbeat: ''
