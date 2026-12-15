@@ -55,4 +55,4 @@ pip --user 装进宿主解释器，**需要下载合计约 60MB 量级**，首�
 
 ---
 
-技能本体开源：github.com/12lai12/doc-work。本插件 payload 对应 v0.1.9，与该版检出的仓库树逐字节一致（不含维护件 tools/；名册样本 fixtures/ 随包，装好的机器也能跑 `regress` 自验——18 格含第四轮补的六格反形态样本，第五轮把重解路径的退码与引号判据并进了既有格）。
+技能本体开源：github.com/12lai12/doc-work。本插件 payload 对应 v0.1.10，与该版检出的仓库树逐字节一致（不含维护件 tools/；名册样本 fixtures/ 随包，装好的机器也能跑 `regress` 自验——20 格，含历轮外部评测的反形态样本；v0.1.10 起 Windows 子脚本自带执行策略旁路，5.1-only/Restricted 机器装完即用）。

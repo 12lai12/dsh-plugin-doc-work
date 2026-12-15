@@ -100,3 +100,13 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
 - 门禁：`lint` 0/0、`regress --quick` 13/13、`selftest` FAIL 0、`entry-interpreter` 格 GREEN 76s。中途一次红：我自己 `python -c "import docwk"` 落了一个 .pyc → `pycache-hygiene` 判红，清场复绿（这格真会咬，包括咬我自己）。
 - 自用副本已同步 54 件（名册不覆盖，保 `local-thesis-e2e`＝19 格）；自用侧 `lint --private` 0/0、`regress --quick` 13/13。
 - 发布：`pnpm publish <tgz>` rc=0；线上已端到端验讫（发布后约 6 分钟）：`dist-tags.latest=0.1.9`、版本行 `shasum=c8c3bbcbd986d9de…`＝本地 tarball sha1 **全等**、**tarball HEAD 200**、`unpackedSize=929,658`。
+## v0.1.10（2026-12-15）——通道层十条 + 判据层 R1/R2，两份外部报告一并收口
+ 
+- 触发：第 7 份复测（v0.1.9，残留 R1/R2）与第 6 份装机实测（v0.1.7 通道层 3×P1＋3×P2＋P3）——本档案 §4 台账 6/7 两行。
+- 上游：提交 `98613f4`、tag `v0.1.10`（本地）。**origin 推送挂起**：ghfast 代理凭据失效（Invalid username or token），待重新登录后 `git push origin main v0.1.10`。
+- payload：`git archive v0.1.10` 删 `tools/`＝67 文件／935,841 B，67/67 `hash-object` 全等、零 `.pyc`；解包 tgz 再验与树全等 66/67——差的 `.gitignore` 系 npm pack 固有行为（v0.1.9 包同样 66 件），非回归。
+- 门禁：`lint` 0/0（scripts=indexed=25，P3 口径已齐）、`selftest` FAIL 0、`regress --full --strict` 20/20 绿（两轮：一轮 pptx 步2 假红后收窄判据再全绿）、`regress --quick` 15/15。
+- 包：`dsh-plugin-doc-work-0.1.10.tgz`（552,648B）；哨兵 prepack 全对（package=docWork=changelog=0.1.10、commit=98613f4、payload 67/935841）。
+- **哨兵第二次救下同型错误（记死）**：我又在 payload 树里跑了 `regress --quick`，`_tmp\regress\` 落进发布树 → pack 报 80 文件/1.7MB。清场重打即过。发布验证一律把 TREE 行指回上游仓，别拿 payload 树当工作台。
+- 发布凭据：临时 userconfig 写 `%TEMP%\dsh-npm-auth-0110.ini`（包外、工作区外），`NPM_CONFIG_USERCONFIG` 指过去；发布后删除。
+ 

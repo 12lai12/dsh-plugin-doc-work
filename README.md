@@ -5,7 +5,7 @@ doc-work（办公文档作业技能）的 DeepSeek Harness 插件封装。装完
 
 ## 版本绑定
 
-payload 的 doc-work 树 ＝ 上游 v0.1.9 去掉 `tools/`，**67 文件 / 913,150 B**（`fixtures/` 名册样本已随包，安装副本也能跑 `regress`），与 git 树逐字节一致（67/67 hash-object 全等）。0.1.9 另收 v0.1.8 自带的落点副作用（裸 venv 落点不再可能退回当前目录）。0.1.8 收第五轮复测：重解路径的丢退码／丢引号／标记被子进程继承三条静默一次收口（`os.execv`→`subprocess.call`），外加代码段误判、`DOC_WORK_PYTHON` 文档口径、章号夹空格、裸 venv 替身两处——改动全在那一条路径上，名册不新开格（判据并进 `entry-interpreter`，三步升五步）。上游 commit 见 `docWork.commit`。
+payload 的 doc-work 树 ＝ 上游 v0.1.10 去掉 `tools/`，**67 文件 / 935,841 B**（`fixtures/` 名册样本已随包，安装副本也能跑 `regress`），与 git 树逐字节一致（67/67 hash-object 全等）。0.1.10 收第六轮复测残留（代码段格式判据、样式继承字号出声）与 v0.1.7 装机实测通道层十条（子脚本执行策略旁路、壳三级兜底、Word 超时按 PID 收尾、doctor 探针、入口口径、lint 对齐），名册 20 格。0.1.8 收第五轮复测：重解路径的丢退码／丢引号／标记被子进程继承三条静默一次收口（`os.execv`→`subprocess.call`），外加代码段误判、`DOC_WORK_PYTHON` 文档口径、章号夹空格、裸 venv 替身两处——改动全在那一条路径上，名册不新开格（判据并进 `entry-interpreter`，三步升五步）。上游 commit 见 `docWork.commit`。
 **上游发新版必须同步重打本插件**——两边漂了没人知道。0.1.5 起本包版本号与 payload 的 doc-work 版本号**同号**（stamp 里的 `pluginVersion` 即特性基线，外部按它判版本，不必再对照两个号）；漂移由 `scripts/check-version.mjs` 在 `prepack` 拦下（断言包版本＝docWork.version＝payload CHANGELOG 首版，且 payload 实际文件数/字节数＝`docWork.payload` 写的口径，任一不符退 1 中断打包发布）。
 
 ## 装好之后
