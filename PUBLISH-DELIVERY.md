@@ -99,4 +99,4 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
 - **本轮被哨兵救下一次（记死流程）**：我先在 `payload\doc-work\` 树里跑了 `regress --quick`，名册把 `_tmp/` 落在该树内 → 哨兵立刻 `FAIL 合计 2`（80 文件／1,692,982B），拦下一次会带着测试垃圾出厂的发布。**流程改为：随包自验要在临时目录里解包验，验完再 pack 前要重跑哨兵**。
 - 门禁：`lint` 0/0、`regress --quick` 13/13、`selftest` FAIL 0、`entry-interpreter` 格 GREEN 76s。中途一次红：我自己 `python -c "import docwk"` 落了一个 .pyc → `pycache-hygiene` 判红，清场复绿（这格真会咬，包括咬我自己）。
 - 自用副本已同步 54 件（名册不覆盖，保 `local-thesis-e2e`＝19 格）；自用侧 `lint --private` 0/0、`regress --quick` 13/13。
-- 发布：`pnpm publish <tgz>` rc=0；线上放开滞后同 0.1.6／0.1.7／0.1.8，判「装得上」只认 tarball HEAD 200（后台轮询回填）。
+- 发布：`pnpm publish <tgz>` rc=0；线上已端到端验讫（发布后约 6 分钟）：`dist-tags.latest=0.1.9`、版本行 `shasum=c8c3bbcbd986d9de…`＝本地 tarball sha1 **全等**、**tarball HEAD 200**、`unpackedSize=929,658`。
