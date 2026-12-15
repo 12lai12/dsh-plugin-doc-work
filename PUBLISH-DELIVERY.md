@@ -89,3 +89,14 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
 - 裸 venv 落点改系统临时目录＋按技能目录取键＋复用前验活后，本格满档耗时 196s→**19s**。
 - 鉴权：临时 userconfig 写在 `%TEMP%\dsh-npm-auth-018.ini`（工作区外、包外），用 `NPM_CONFIG_USERCONFIG` 指过去，`whoami`＝`12lai12` 后 publish，发完即删并确认不存在。本轮令牌曾明文进过会话，**用完请在 npm 侧撤销**。
 - **发布实况（12-15 19:2x 本地）**：`pnpm publish <tgz>` 回 `✅ Published`（rc=0）。发布后 45 秒复查：`latest` 仍 0.1.7、`…/0.1.8` 版本行 404、tarball HEAD 404——与 0.1.6／0.1.7 同型的元数据与制品分两步放开滞后。已挂后台每 60 秒轮询（≤12 次）；判「装得上」只认 tarball HEAD 200，放开后回填本行。
+
+## v0.1.9（2026-12-15）——收 v0.1.8 自带的落点副作用
+
+- 为什么有这一版：v0.1.8 把裸 venv 落点从 `SKILL_DIR/_tmp` 改成 `tempfile.gettempdir()`，而 CPython 在 `TEMP`／`TMP`／`TMPDIR` 全被剥掉时**兜底返回当前目录**——本机的宿主子进程正是这个形态（已立案的 env 剥离缺陷），当天工作区根就长出一个 `doc-work-regress`，且 venv 内 `python.exe` 句柄未放，`Remove-Item`／`rmdir` 全 Access denied。属我自己在收 bug 时新开的可控面，按档案 §5「红了报绿／静默即改」当场收，不攒到下轮。
+- 修法：新增 `_scratch_root()` 显式解析——`DOC_WORK_TMP` → 环境里的 `TEMP`／`TMP`／`TMPDIR`（须绝对且存在）→ `%USERPROFILE%\.cache\doc-work` → 全落空才回退技能目录内 `_tmp`；**任何分支都不取 CWD**。无 TEMP 环境实测落点 `C:\Users\18038\.cache\doc-work`，有 TEMP 落 `%LOCALAPPDATA%\Temp`。
+- 上游：`c8aef38`（单提交），tag `v0.1.9`；两指针均已 `ls-remote` 直验为 `c8aef382f13b…`。
+- payload：`git archive v0.1.9` 删 `tools/`＝**67 文件／913,150 B**，67/67 `hash-object` 全等、零 `.pyc`。包 `dsh-plugin-doc-work-0.1.9.tgz`＝**542,325 B**、70 项、sha1 前 12＝`c8c3bbcbd986`。同号四处已升（`version`／`docWork.version`／`commit`／`payload`），`check-version.mjs` 打 `VERSION-CHECK PASS`。
+- **本轮被哨兵救下一次（记死流程）**：我先在 `payload\doc-work\` 树里跑了 `regress --quick`，名册把 `_tmp/` 落在该树内 → 哨兵立刻 `FAIL 合计 2`（80 文件／1,692,982B），拦下一次会带着测试垃圾出厂的发布。**流程改为：随包自验要在临时目录里解包验，验完再 pack 前要重跑哨兵**。
+- 门禁：`lint` 0/0、`regress --quick` 13/13、`selftest` FAIL 0、`entry-interpreter` 格 GREEN 76s。中途一次红：我自己 `python -c "import docwk"` 落了一个 .pyc → `pycache-hygiene` 判红，清场复绿（这格真会咬，包括咬我自己）。
+- 自用副本已同步 54 件（名册不覆盖，保 `local-thesis-e2e`＝19 格）；自用侧 `lint --private` 0/0、`regress --quick` 13/13。
+- 发布：`pnpm publish <tgz>` rc=0；线上放开滞后同 0.1.6／0.1.7／0.1.8，判「装得上」只认 tarball HEAD 200（后台轮询回填）。
