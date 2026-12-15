@@ -103,7 +103,7 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
 ## v0.1.10（2026-12-15）——通道层十条 + 判据层 R1/R2，两份外部报告一并收口
  
 - 触发：第 7 份复测（v0.1.9，残留 R1/R2）与第 6 份装机实测（v0.1.7 通道层 3×P1＋3×P2＋P3）——本档案 §4 台账 6/7 两行。
-- 上游：提交 `98613f4`、tag `v0.1.10`（本地）。**origin 推送挂起**：ghfast 代理凭据失效（Invalid username or token），待重新登录后 `git push origin main v0.1.10`。
+- 上游：提交 `98613f4`、tag `v0.1.10`。**推送已完成（12-15 深夜补记）**：GCM 凭据失效＋github.com:443 域断＋ghfast 只转 GET——最终走 `ssh://git@ssh.github.com:443/12lai12/doc-work.git`（公钥经 CUA 操控浏览器加进账户，密钥 `~/.ssh/id_ed25519`），main＋tag 直验通过；封装仓同通道推成（5f21bb5..ec94b8f）。两仓 origin push URL 均已改 ssh，下次发版不再依赖 ghfast 或浏览器凭据。
 - payload：`git archive v0.1.10` 删 `tools/`＝67 文件／935,841 B，67/67 `hash-object` 全等、零 `.pyc`；解包 tgz 再验与树全等 66/67——差的 `.gitignore` 系 npm pack 固有行为（v0.1.9 包同样 66 件），非回归。
 - 门禁：`lint` 0/0（scripts=indexed=25，P3 口径已齐）、`selftest` FAIL 0、`regress --full --strict` 20/20 绿（两轮：一轮 pptx 步2 假红后收窄判据再全绿）、`regress --quick` 15/15。
 - 包：`dsh-plugin-doc-work-0.1.10.tgz`（552,648B）；哨兵 prepack 全对（package=docWork=changelog=0.1.10、commit=98613f4、payload 67/935841）。
