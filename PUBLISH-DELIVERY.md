@@ -83,6 +83,7 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
 - 同号：包 `version`＝`docWork.version`＝payload CHANGELOG 首版＝**0.1.8**；`docWork.commit`＝`4e62f56`；`docWork.payload`＝67／910,777。`check-version.mjs` 打 `VERSION-CHECK PASS`。打包前提：捆绑 node 目录得进 PATH——`prepack` 调的是裸 `node`，本机 PATH 无 node 时报 not recognized（本轮实测撞到）。
 - 包：`dsh-plugin-doc-work-0.1.8.tgz`＝**541,082 B**、70 项；sha1 前 12＝`061b19d4f1fd`、sha256 前 12＝`049da7430d77`；解包自证零 `.pyc`、无 `.npmrc`／`tools/` 混入。
 - **本轮新查出的打包事实（记死，别当技能问题）**：包内 payload＝**66 文件／910,643 B**，比仓库 payload 少一件、少 134 B，少的正是 `payload/doc-work/.gitignore`。历史包对比：0.1.1／0.1.6／0.1.7 各含 1 条 `.gitignore`，0.1.8 含 0 条；把它显式写进 `package.json` 的 `files` 也无效——npm 系打包器按文件名排除 `.gitignore`。装机目录不是 git 工作树，该件零功能影响，故接受现状：`docWork.payload` 记仓库口径（哨兵验的是它），包内体积以 registry 的 `unpackedSize` 为准。要包内也齐 67 只能改名随包或换打包路径，不值一次发版。
+- GitHub：两仓均已推并 `ls-remote` 直验——技能仓 `refs/heads/main` 与 `refs/tags/v0.1.8` 同为 `4e62f56b0b10…`；封装仓 `refs/heads/main`＝`cb062b247452…`（本仓推送撞了四轮 `github.com:443` 连接失败，第 5 次前后网络自愈；全局 `insteadOf` 每次推前撤、推后还原并回读在位）。封装仓工作树干净（`git status --porcelain` 空）。
 - 门禁实测（改前改后各一轮满档，SKILL §4 要求）：改前（v0.1.7 隔离副本、齐库起跑）**18/18 绿**；改后（工作树）**18/18 绿**；`selftest` FAIL 0；`lint` FAIL 0／WARN 0；`make_fixtures --check` 形态断言 35 项 FAIL 0。
 - **N3 专门验收**：从裸 venv 起跑 `regress --full --cell entry-interpreter`（五步版）＝**GREEN 202s**。v0.1.7 上同一命令是红的（标记被继承→不重解→断言 `[PY]` 落空），这正是报告的一次性修法收不住的那一处。
 - 裸 venv 落点改系统临时目录＋按技能目录取键＋复用前验活后，本格满档耗时 196s→**19s**。
