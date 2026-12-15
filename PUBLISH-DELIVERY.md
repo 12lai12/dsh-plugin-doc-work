@@ -47,3 +47,13 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
 - 收录门实况（12-15 截图）：唯一硬红＝**仓库年龄 0.1 天 < 1 天**（建仓 2026-12-14T15:22:41Z，约 12-15 15:22Z 自动清除），门自述「无需重新提交/推送/重开」；本次把条目 tarball 改指 v0.1.1 属内容修正，不算重交。Node 20 弃用警告是目录侧 runner 的事，与我们无关。
 - 待办：release v0.1.1（资产 `dsh-plugin-doc-work-0.1.1.tgz`）上传后，PR 分支 `12lai12:add-doc-work-plugin` 的条目 yml 同步改 tarball URL；年龄清除后目录自动重做检查。
 
+## v0.1.6（2026-12-15）——同号首发包，待发（缺 npm 令牌）
+
+- 上游：doc-work 新增两版 `f480ff0`（v0.1.5，外部评测报告问题 3/4/5）与 `886848f`（v0.1.6，`cmd_lint` 吞参数），tag 已推；GitHub `main`＝`886848f`，线上 tags 五枚（v0.1.2…v0.1.6）。
+- payload：`git archive v0.1.6` 解包删 `tools/`＝**61 文件 / 687,587 B**，逐文件 `git rev-parse v0.1.6:<rel>` ↔ `git hash-object <文件>` 对账 **61/61 全等**；本封装仓 main＝`ce4c30b`。
+- **同号约定生效**：包 `version`＝`docWork.version`＝payload CHANGELOG 首版＝0.1.6，`stamp.pluginVersion` 即特性基线（治外部报告问题 1 的双轨误读）。新增 `scripts/check-version.mjs` 于 prepack 断言（另对账 payload 文件数/字节数）；咬合测试已做（改回 0.1.1 即 FAIL 退 1）。
+- 包：`dsh-plugin-doc-work-0.1.6.tgz`（**364,701 B**，65 项，零 `__pycache__`/`.pyc`，哨兵脚本不随包）。
+- 门禁实测：发布侧 `lint` FAIL 0/WARN 0、`regress --full --strict` **11/11 绿**；**payload 树上同口径 11/11 绿且跑完零 .pyc**（安装副本自验的证据）；自用侧 `lint --skill … --scripts … --private` 0 红（1 WARN＝本地个案词，预期），名册按格合并成 12 格（保 `local-thesis-e2e` 与本机 `ocr-golden` 口径）；`check-all` 156/0/0。
+- **发布卡点（本机不可自解）**：npm 粒度令牌上次发布当日已由用户删除，实测各级 `.npmrc`、`pnpm config list`、pnpm 凭证目录（`%LOCALAPPDATA%\pnpm`、`D:\pnpm`、`~/.config`）全零命中 → 必须新建令牌才能发。命令：`& 'D:\pnpm\bin\pnpm.cmd' publish .\dsh-plugin-doc-work-0.1.6.tgz --registry=https://registry.npmjs.org --no-git-checks`（令牌的 `.npmrc` 用完即删；本机 node 不在 PATH，故 pack 需 `--ignore-scripts`，哨兵改由捆绑 node 显式跑）。
+- **发布是上架的前置**：目录条目已删 `tarball:` 覆盖改走 npm 默认（目录仓提交 `2f13b77f`），PR [awesome-dsh-plugin/awesome-dsh-plugin#23113](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/23113) 实测 **state=open / merged=false**（12-15 复查），年龄门约 15:22Z 转绿；不发 npm 则合并后市场装到的仍是 0.1.1（payload v0.1.4）。
+- 本机市场缓存旁证：`profiles\desktop\.dsh-market\discovery-compatibility-v1.json` 里 `dsh-office-tools` 命中 1、`doc-work` 命中 0 ＝ 尚未收录。
