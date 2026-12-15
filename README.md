@@ -5,7 +5,7 @@ doc-work（办公文档作业技能）的 DeepSeek Harness 插件封装。装完
 
 ## 版本绑定
 
-payload 的 doc-work 树 ＝ 上游 v0.1.2（commit fb0a5c7）去掉 `fixtures/` 与 `tools/`，52 文件 / 356,437 B，与 git 树逐字节一致。
+payload 的 doc-work 树 ＝ 上游 v0.1.4（commit 7d18f5b）去掉 `tools/`，**61 文件 / 680,583 B**（`fixtures/` 名册样本已随包，安装副本也能跑 `regress`），与 git 树逐字节一致（61/61 hash-object 全等）。
 **上游发新版必须同步重打本插件**——两边漂了没人知道。
 
 ## 装好之后
@@ -20,11 +20,12 @@ payload 的 doc-work 树 ＝ 上游 v0.1.2（commit fb0a5c7）去掉 `fixtures/`
 
 | 档位 | 覆盖 | 条件 |
 |---|---|---|
-| 装完即用 | Word/PPT/Excel 全套作业 + PDF 基础读取（走 DSH 捆绑 Python 自带的 python-docx / python-pptx / openpyxl / pypdf 等） | 无需任何安装 |
-| 一键补齐 | PDF 扩展：PyMuPDF / pdf2docx / pdfplumber / rapidocr（离线 OCR）/ reportlab / docxtpl | 跑一次下面的 setup_pdf 脚本 |
+| 装完即用 | Word/PPT/Excel 全套作业 + PDF 基础读取（启动器优先走 DSH 捆绑 Python，自带 python-docx / python-pptx / openpyxl / lxml / Pillow） | 无需任何安装 |
+| 一键补齐 | 核心差件 pymupdf（render 出图靠它）＋ PDF 扩展：pdf2docx / pdfplumber / rapidocr（离线 OCR）/ reportlab / docxtpl | 跑一次 `docwk.ps1 setup`（或直接调 setup_pdf.ps1，`-Core` 只补核心档） |
 
 ```powershell
 # 一键补齐（PowerShell 5.1 或 7 均可；解释器自动发现，装进 pip --user，路径由 python 自算，全程无环境变量）
+# 或直接：pwsh -File "$HOME\.dsh\skills\doc-work\scripts\docwk.ps1" setup
 pwsh -File "$HOME\.dsh\skills\doc-work\scripts\setup_pdf.ps1"
 # 默认阿里源；脚本内置 阿里→清华→默认 PyPI 三源回退，全部失败才报错（清华可能缺较新 wheel，实测 2026-12）。
 pwsh -File "$HOME\.dsh\skills\doc-work\scripts\setup_pdf.ps1" -Index ""
@@ -32,11 +33,11 @@ pwsh -File "$HOME\.dsh\skills\doc-work\scripts\setup_pdf.ps1" -Index ""
 
 脚本会打印所用解释器、包清单、落盘体积（MB）与逐库 import 结果；跑完用 `docwk.ps1 doctor` 复核，应显示 PDFLIBS=ok。
 
-**约定：一切命令走 `docwk.ps1` 入口，不要直接调 `docwk.py` 或裸 `python`**——`docwk.py` 跟随调起它的解释器，直接 `python` 会撞上「PATH 里那套没装依赖」的经典坑（`docwk.ps1` 按 DOC_WORK_PYTHON → PATH → 宿主捆绑解释器的顺序自发现，DSH 派生子进程里这两个环境变量实测都在）。
+**约定：一切命令走 `docwk.ps1` 入口，不要直接调 `docwk.py` 或裸 `python`**——`docwk.py` 跟随调起它的解释器，直接 `python` 会撞上「PATH 里那套没装依赖」的经典坑（`docwk.ps1` 按 DOC_WORK_PYTHON → 宿主捆绑 → PATH 的顺序自发现——捆绑优先是 v0.1.4 起的外测结论，DSH 派生子进程里这两个环境变量实测都在）。
 
 ## PowerShell 版本
 
-- `setup_pdf.ps1` 与 `docwk.ps1` 在 Windows PowerShell 5.1 与 pwsh 7 下均可用（payload＝上游 v0.1.3，两壳实测 doctor 皆 rc=0）。
+- `setup_pdf.ps1` 与 `docwk.ps1` 在 Windows PowerShell 5.1 与 pwsh 7 下均可用（payload＝上游 v0.1.4，两壳实测 doctor 皆 rc=0 且 PY= 命中捆绑解释器）。
 - 历史坑：上游 v0.1.2 及以前的 `docwk.ps1` 在 **5.1** 下会假报 `NO_PYTHON`（5.1 传原生参数会切坏 python 片段里的内层双引号）。若你在旧副本上见到「没找到可用的 Python」而机器上明明有，升级本插件即解。
 
 ## 升级与一致性

@@ -5,15 +5,15 @@
 //    includeDefaultRoots → dshHome/skills），因此**不需要**动 customSkillDirs；尤其不能把它
 //    指进 profiles\...\node_modules——watch 目录句柄钉死该目录及全部祖先，升级/重装自伤
 //    （机制与工作区实测见 文档/插件开发.md「插件挂载机制的硬事实」）。
-// 2. 材料化=复制不是联接，带内容戳（payload+overlay 全树 sha256）：
+// 2. 材料化=复制不是联接，带内容戳（payload 全树 sha256；v0.1.1 起 overlay 已并入仓库 scripts/）：
 //    戳合 → 直接 return（重启 N 次零改写，也不扫描、不清孤儿——设计如此）；
 //    仅 payload 变更那一次做覆盖式同步 + 清孤儿；
 //    目录已存在但无本插件的戳 → 视为用户自己的东西，不覆盖不删除，心跳记 conflict，处置见 README。
-// 3. 插件不跑 pip、不联网。PDF 扩展库补齐是独立脚本 scripts/setup_pdf.ps1（overlay 落进技能目录），
+// 3. 插件不跑 pip、不联网。依赖补齐是仓库内脚本 scripts/setup_pdf.ps1（docwk.py setup 转调它），
 //    只由用户/agent 显式触发；给用户的顺序就两段：doctor 看通道 → 缺库再 setup_pdf（本机已有
 //    现成库时预检命中、直接跳过下载）。插件不管回归，仓库侧自有名册——装插件的人是来干文档活的，
 //    维护者流程不进插件任何路径（README/用户指引/注释都别写）。
-// 4. 孤儿清理跳过 fixtures/ 与 _tmp/：样本由用户现造、中间产物归任务，
+// 4. 孤儿清理跳过 fixtures/ 与 _tmp/：样本随包分发、用户可能重生成，中间产物归任务，
 //    都不是插件资产，绝不允许被下次升级抹掉。
 // 5. 无自动首启自检：apply 里的自检必须 detached（不能拿 Word 试探的分钟级耗时阻塞宿主启动），而
 //    **detached + 无控制台 + stdio 重定向**这一组合下 pwsh 实测三轮无声零输出/挂死（2026-12-14）；

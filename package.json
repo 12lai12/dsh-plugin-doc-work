@@ -1,7 +1,7 @@
 {
   "name": "dsh-plugin-doc-work",
-  "version": "0.1.0",
-  "description": "doc-work 办公文档技能（Word/PPT/Excel/PDF 作业流水线）的 DSH 插件封装：市场一键安装后自动把技能材料化到用户技能根（~/.dsh/skills/doc-work），Office 三件套直接走宿主捆绑解释器；PDF 扩展库先探本机现成库、缺则一键装（pip --user，阿里→清华→PyPI 回退），全程不需要任何环境变量或手工挂载。payload 对应 doc-work v0.1.3（9417666）。",
+  "version": "0.1.1",
+  "description": "doc-work 办公文档技能（Word/PPT/Excel/PDF 作业流水线）的 DSH 插件封装：市场一键安装后自动把技能材料化到用户技能根（~/.dsh/skills/doc-work），启动器优先宿主捆绑解释器、Office 三件套装完即用；缺库一键补（docwk.py setup：先探现成库，pip --user，阿里→清华→PyPI 回退），全程不需要任何环境变量或手工挂载；名册样本随包，安装副本可自验。payload 对应 doc-work v0.1.4（7d18f5b）。",
   "type": "module",
   "main": "index.js",
   "files": [
@@ -40,8 +40,8 @@
   },
   "docWork": {
     "repo": "https://github.com/12lai12/doc-work",
-    "version": "0.1.3",
-    "commit": "9417666",
-    "payload": "git 树去掉 fixtures/ 与 tools/（52 文件 / 357,333B，逐字节一致）"
+    "version": "0.1.4",
+    "commit": "7d18f5b",
+    "payload": "git 树去掉 tools/（61 文件 / 680,583B，含 fixtures，逐字节一致）"
   }
 }

@@ -40,3 +40,10 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
 - 真实任务：docx quick 探型（paras=10 FAIL=0）、PDF quick→docx 1.4s 出 76KB、pdf 零配置探测 rc=0（ENGINE=pypdf）
 - 门禁：skill_lint 0/0、selftest 12 PASS、regress --full --strict 8/8 RC=0、check-all 154/0/0
 - 未验：60MB 级大轮子完整下载（网络条件）；市场 UI 实装→重启→装载闭环（publish 后本机装一遍才算数）
+## v0.1.1（2026-12-15）——payload 对齐上游 v0.1.4，npm 仍搁置
+
+- payload＝上游 v0.1.4（7d18f5b）树去 `tools/`：**61 文件 / 680,583 B**，`git rev-parse v0.1.4:<path>` vs `git hash-object` 逐文件对账 **61/61 全等**；**fixtures 随包**（治外部验收缺陷 D 的安装副本 7 SKIP）；**overlay 取消**——setup_pdf.ps1 / setup_probe.py 收编进上游 scripts/（含 `--size` 并进 Join-Path 的死路修复、解释器链改捆绑优先）。
+- npm 按用户拍板**不发**（npmjs/npmmirror 均 404 维持原状）。分发通道＝GitHub Release 资产：目录收录 PR（awesome-dsh-plugin #23113）条目的 `tarball:` 指向 release tgz，市场装的是 GitHub 包——**与本包 npm 悬置不冲突**。
+- 收录门实况（12-15 截图）：唯一硬红＝**仓库年龄 0.1 天 < 1 天**（建仓 2026-12-14T15:22:41Z，约 12-15 15:22Z 自动清除），门自述「无需重新提交/推送/重开」；本次把条目 tarball 改指 v0.1.1 属内容修正，不算重交。Node 20 弃用警告是目录侧 runner 的事，与我们无关。
+- 待办：release v0.1.1（资产 `dsh-plugin-doc-work-0.1.1.tgz`）上传后，PR 分支 `12lai12:add-doc-work-plugin` 的条目 yml 同步改 tarball URL；年龄清除后目录自动重做检查。
+
