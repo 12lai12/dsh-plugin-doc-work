@@ -109,4 +109,6 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
 - 包：`dsh-plugin-doc-work-0.1.10.tgz`（552,648B）；哨兵 prepack 全对（package=docWork=changelog=0.1.10、commit=98613f4、payload 67/935841）。
 - **哨兵第二次救下同型错误（记死）**：我又在 payload 树里跑了 `regress --quick`，`_tmp\regress\` 落进发布树 → pack 报 80 文件/1.7MB。清场重打即过。发布验证一律把 TREE 行指回上游仓，别拿 payload 树当工作台。
 - 发布凭据：临时 userconfig 写 `%TEMP%\dsh-npm-auth-0110.ini`（包外、工作区外），`NPM_CONFIG_USERCONFIG` 指过去；发布后删除。
+- 发布：`pnpm publish dsh-plugin-doc-work-0.1.10.tgz` ✅ Published（rc=0）。**线上端到端验讫**（发布后约 12 分钟）：`dist-tags.latest=0.1.10`、版本行 `shasum=a575f0e94e12f76f7e6293a39a9d7cb17b9bc699` 与本地 tarball SHA1 全等、`unpackedSize=952,827`、tarball HEAD 200。
+- 自用同步（真源反转后首轮）：v0.1.10 已同步 `_dsh\scripts\doc-work\`（28 件覆盖）＋ `_dsh\skills\doc-work\`（文档 28 件＋SKILL 合并本机口径句＋environment 保「本机口径」节）；名册按格合并＝上游 20＋本机 `local-thesis-e2e`＝**21 格**；自用侧 `lint --private` 0/0、`regress --quick --private` 15/15、`doctor` 自证 `TREE=plain`。备份 `\_dsh\备份\doc-work-自用同步前-20261215-232124\`。
  
