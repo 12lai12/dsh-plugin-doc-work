@@ -75,3 +75,16 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
 - **令牌收尾**：本轮 publish 用的临时 `.npmrc`（包目录内）在 publish 成功后即删，并确认没被 `pnpm pack` 打进包（解包查 `*npmrc*` 命中 0）；新增 `.gitignore` 含 `.npmrc`，防将来误提交。**仍建议把账号上这枚粒度令牌撤掉**，下次发版再建（runbook 已成型，重建成本约一分钟）。
 - 备注（写作事故，留痕防误读）：本节「发布实况」第一次是用无校验的字符串替换写的，锚点当时不存在→**静默没落上**；复查文件尾部发现后改为追加重写。教训与本轮 P1-3 同族：改文件后要用读回或 grep 断言，别信「调用没报错就是写进去了」。
 - **0.1.8 待办（本轮查出的观测性缺陷）**：Word COM 起进程在本机实测挂 2166 秒才返回；`_has_word_com` 只等 90s 即判缺能力，名册因此把 `thesis-e2e` 报成「缺能力 word」的假 SKIP。修法＝把**探测超时**与**探测失败**在文案/退码上分开（超时要说「Word 在但起进程卡住，先清壳窗口再试」），别都写成缺能力。
+
+## v0.1.8（2026-12-15）——第五轮复测五条收口，改动全在重解那一条路径上
+
+- 上游：doc-work `4e62f56`（单提交收 N1/N2/N3/N4/N5 ＋ 章号夹空格 ＋ 裸 venv 两处），tag `v0.1.8` 指该提交；`git ls-remote origin refs/heads/main refs/tags/v0.1.8` 直验两条均＝`4e62f56b0b10…`（推前撤全局 `insteadOf`、推后还原并回读确认在位）。
+- payload：`git archive v0.1.8` 解包删 `tools/`＝**67 文件 / 910,777 B**，逐文件 `git rev-parse v0.1.8:<rel>` 与 `git hash-object` 对账 **67/67 全等**；零 `.pyc`／`__pycache__`；6 个 ps1 全带 BOM。
+- 同号：包 `version`＝`docWork.version`＝payload CHANGELOG 首版＝**0.1.8**；`docWork.commit`＝`4e62f56`；`docWork.payload`＝67／910,777。`check-version.mjs` 打 `VERSION-CHECK PASS`。打包前提：捆绑 node 目录得进 PATH——`prepack` 调的是裸 `node`，本机 PATH 无 node 时报 not recognized（本轮实测撞到）。
+- 包：`dsh-plugin-doc-work-0.1.8.tgz`＝**541,082 B**、70 项；sha1 前 12＝`061b19d4f1fd`、sha256 前 12＝`049da7430d77`；解包自证零 `.pyc`、无 `.npmrc`／`tools/` 混入。
+- **本轮新查出的打包事实（记死，别当技能问题）**：包内 payload＝**66 文件／910,643 B**，比仓库 payload 少一件、少 134 B，少的正是 `payload/doc-work/.gitignore`。历史包对比：0.1.1／0.1.6／0.1.7 各含 1 条 `.gitignore`，0.1.8 含 0 条；把它显式写进 `package.json` 的 `files` 也无效——npm 系打包器按文件名排除 `.gitignore`。装机目录不是 git 工作树，该件零功能影响，故接受现状：`docWork.payload` 记仓库口径（哨兵验的是它），包内体积以 registry 的 `unpackedSize` 为准。要包内也齐 67 只能改名随包或换打包路径，不值一次发版。
+- 门禁实测（改前改后各一轮满档，SKILL §4 要求）：改前（v0.1.7 隔离副本、齐库起跑）**18/18 绿**；改后（工作树）**18/18 绿**；`selftest` FAIL 0；`lint` FAIL 0／WARN 0；`make_fixtures --check` 形态断言 35 项 FAIL 0。
+- **N3 专门验收**：从裸 venv 起跑 `regress --full --cell entry-interpreter`（五步版）＝**GREEN 202s**。v0.1.7 上同一命令是红的（标记被继承→不重解→断言 `[PY]` 落空），这正是报告的一次性修法收不住的那一处。
+- 裸 venv 落点改系统临时目录＋按技能目录取键＋复用前验活后，本格满档耗时 196s→**19s**。
+- 鉴权：临时 userconfig 写在 `%TEMP%\dsh-npm-auth-018.ini`（工作区外、包外），用 `NPM_CONFIG_USERCONFIG` 指过去，`whoami`＝`12lai12` 后 publish，发完即删并确认不存在。本轮令牌曾明文进过会话，**用完请在 npm 侧撤销**。
+- **发布实况（12-15 19:2x 本地）**：`pnpm publish <tgz>` 回 `✅ Published`（rc=0）。发布后 45 秒复查：`latest` 仍 0.1.7、`…/0.1.8` 版本行 404、tarball HEAD 404——与 0.1.6／0.1.7 同型的元数据与制品分两步放开滞后。已挂后台每 60 秒轮询（≤12 次）；判「装得上」只认 tarball HEAD 200，放开后回填本行。
