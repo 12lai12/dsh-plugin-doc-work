@@ -1,0 +1,4 @@
+# 本机打包/鉴权产物，绝不入库
+node_modules/
+.npmrc
+pnpm-lock.yaml
