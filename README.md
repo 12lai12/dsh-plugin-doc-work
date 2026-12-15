@@ -5,8 +5,8 @@ doc-work（办公文档作业技能）的 DeepSeek Harness 插件封装。装完
 
 ## 版本绑定
 
-payload 的 doc-work 树 ＝ 上游 v0.1.4（commit 7d18f5b）去掉 `tools/`，**61 文件 / 680,583 B**（`fixtures/` 名册样本已随包，安装副本也能跑 `regress`），与 git 树逐字节一致（61/61 hash-object 全等）。
-**上游发新版必须同步重打本插件**——两边漂了没人知道。
+payload 的 doc-work 树 ＝ 上游 v0.1.6（commit 886848f）去掉 `tools/`，**61 文件 / 687,587 B**（`fixtures/` 名册样本已随包，安装副本也能跑 `regress`），与 git 树逐字节一致（61/61 hash-object 全等）。
+**上游发新版必须同步重打本插件**——两边漂了没人知道。0.1.5 起本包版本号与 payload 的 doc-work 版本号**同号**（stamp 里的 `pluginVersion` 即特性基线，外部按它判版本，不必再对照两个号）；漂移由 `scripts/check-version.mjs` 在 `prepack` 拦下（断言包版本＝docWork.version＝payload CHANGELOG 首版，且 payload 实际文件数/字节数＝`docWork.payload` 写的口径，任一不符退 1 中断打包发布）。
 
 ## 装好之后
 

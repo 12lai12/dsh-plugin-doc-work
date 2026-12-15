@@ -3,6 +3,8 @@
 把 Word / PPT / Excel / PDF 的文档作业做成**可复核的流水线**：套模板、批量改、转换、排版核验、内容提取——每条交付都能自证「扫到了什么、认不出什么、过没过」。
 本插件是它的 DSH 一键安装载体：装完技能自动落到用户技能根，全程零环境变量、零手工挂载、不需要从 GitHub 取源。
 
+> **装前看平台**：版式真值（页码/渲染）与 Excel 公式重算依赖本机 **Office COM，仅 Windows + 已装 Microsoft Office 成立**；其它环境自动降级到 LibreOffice Kit/系统通道（`render` 会打印走了哪条），降级通道的版式与页码不保证。读内容、批量改字、格式核验、套模板填表不依赖 Office。
+
 ## A. 装完立刻能干什么（零配置）
 
 DSH 自带 Python 运行时已含 python-docx / python-pptx / openpyxl / lxml / Pillow / pypdf / pandas / numpy——这些就够跑起来：
@@ -53,4 +55,4 @@ pip --user 装进宿主解释器，**需要下载合计约 60MB 量级**，首�
 
 ---
 
-技能本体开源：github.com/12lai12/doc-work。本插件 payload 对应 v0.1.3，与该版检出的仓库树逐字节一致（不含样本 fixtures/ 与维护件 tools/）。
+技能本体开源：github.com/12lai12/doc-work。本插件 payload 对应 v0.1.6，与该版检出的仓库树逐字节一致（不含维护件 tools/；名册样本 fixtures/ 随包，装好的机器也能跑 `regress` 自验）。
