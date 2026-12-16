@@ -201,9 +201,9 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
   历史作废值依次：599,025/3db053b2（首轮）→ 599,047/a0f7e37d（包壳定稿）→ 本终值。
 - **GitHub 已推验（2026-12-16 深夜，ssh-over-443 通道，insteadOf 未动因 push URL 已是 ssh）**：doc-work
   `d579bd6..cb2885f` main＋新 tag `v0.1.13`；封装仓 `21601ad..110279e` main＋新 tag `v0.1.14`；
-  `ls-remote` 直验四指全等本地。npm 发布 22:5x 执行（whoami＝12lai12，publish 回 ✅），**当前 staged**：
-  packument 无 0.1.14、tarball HEAD 404——同 0.1.13 型受理态，后台轮询中，放行判据＝packument 出现
-  0.1.14 且 `dist.shasum`＝本地 `f837a709b43021c8f00315128f95baa6b1ce83eb` 全等＋tarball HEAD 200；
-  随后 PUT npmmirror sync。凭证 `%TEMP%\dsh-npm-auth-0114.ini` 验讫后删并核验。
+  `ls-remote` 直验四指全等本地。npm 发布 22:5x 执行（whoami＝12lai12，publish 回 ✅），约 15 分钟 staged 后
+  放行：**`latest=0.1.14`、`dist.shasum=f837a709b43021c8f00315128f95baa6b1ce83eb` 与本地 tarball sha1 全等**；
+  packument 与制品分两步放开（0.1.13 同款滞后），制品 HEAD 由轮询确认 200 为终判。npmmirror PUT sync 已受理
+  （ok=true）。凭证 `%TEMP%\dsh-npm-auth-0114.ini` 已删并核验不存在。
 - **自用副本永久停同步**（2026-12-16 用户拍板，长期规矩，见 项目档案 §5 纪律四）：修插件的动因是反馈者报问题→改完发出去给用户用；自用那一套已契合——今后任何版本、任何理由都不再动 `_dsh\skills\doc-work`＋`_dsh\scripts\doc-work`，要同步只在用户主动开口时做。本轮曾按旧 runbook 先行同步，已全部回滚（回滚源 `_dsh\备份\doc-work-自用隔离前-20261216-124740`，回滚后私门 lint 0/0、quick 15/15 复验绿）。
 - [ ] **待用户动作**：① 撤销本次 npm 令牌（曾明文进会话）；② 市场条目文案两处「26 格」在目录仓，需随 PR 更新（MARKET-COPY 已改 30 格）；③ npm 放行验讫后收尾：npmmirror PUT sync、市场 npm 映射按 02:23 UTC 日探复查 `npm` 字段。
