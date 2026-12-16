@@ -111,4 +111,22 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
 - 发布凭据：临时 userconfig 写 `%TEMP%\dsh-npm-auth-0110.ini`（包外、工作区外），`NPM_CONFIG_USERCONFIG` 指过去；发布后删除。
 - 发布：`pnpm publish dsh-plugin-doc-work-0.1.10.tgz` ✅ Published（rc=0）。**线上端到端验讫**（发布后约 12 分钟）：`dist-tags.latest=0.1.10`、版本行 `shasum=a575f0e94e12f76f7e6293a39a9d7cb17b9bc699` 与本地 tarball SHA1 全等、`unpackedSize=952,827`、tarball HEAD 200。
 - 自用同步（真源反转后首轮）：v0.1.10 已同步 `_dsh\scripts\doc-work\`（28 件覆盖）＋ `_dsh\skills\doc-work\`（文档 28 件＋SKILL 合并本机口径句＋environment 保「本机口径」节）；名册按格合并＝上游 20＋本机 `local-thesis-e2e`＝**21 格**；自用侧 `lint --private` 0/0、`regress --quick --private` 15/15、`doctor` 自证 `TREE=plain`。备份 `\_dsh\备份\doc-work-自用同步前-20261215-232124\`。
- 
+## v0.1.11（2026-12-16）——包壳版：修市场 npm 映射断链
+
+- 触发：市场收录后实装失败——卡片报「connection to github.com timed out after 5000ms」。查宿主 `dsh-plugin-manager/lib/index.js`（asar 解包）：预检只拦 git 源，npm 包名不查；而市场索引条目 `npm: null`、install 命令是 `dsh plugin add github:12lai12/dsh-plugin-doc-work`。根因＝发布包 `repository.url` 指向上游开发仓 `doc-work`，目录侧规则要求指回**收录仓**才自动关联 npm 映射（contributing.md「npm 包」节；手写 `npm:` 字段被校验拒）。
+- 改动（仅元数据，payload 技能内容逐字节同 0.1.10）：`package.json` repository → `git+https://github.com/12lai12/dsh-plugin-doc-work.git`；`docWork.version`＝0.1.11；payload CHANGELOG 加 v0.1.11 包壳节；`docWork.payload` 计数更新 67 文件／936,471B（基于 98613f4＋包壳节）。
+- 包：`dsh-plugin-doc-work-0.1.11.tgz`（554,533B，shasum `162e3735dfd25245560b7dd16588c087652ff2e1`）；prepack 哨兵 `VERSION-CHECK PASS`；解包核验 version/repository/docWork 三项全对。
+- git：封装仓提交＋tag `v0.1.11`＝`938635b`，经 `ssh://git@ssh.github.com:443` 推成，api.github.com 直验远端 refs 全中。附带发现：**ghfast.top 镜像已不可达**（fetch 通道 ls-remote 挂 300s 超时 rc=1），封装仓 fetch 自该日起断，push 不受影响。
+- 过渡解（已执行）：`dsh plugin --profile desktop add dsh-plugin-doc-work@0.1.10` 直装成功（1.5s 走 registry，零预检）——npm spec 不触发 GitHub 预检，市场装不上时 CLI 按包名直装即可。
+- 发布凭据：临时 userconfig `%TEMP%\dsh-npm-auth-0111.ini`（包外、工作区外），`NPM_CONFIG_USERCONFIG` 指过去，发布后删除并核验不存在。首跑 `ERR_PNPM_GIT_UNCLEAN`（tarball 未跟踪脏工作树），补 `--no-git-checks` 重发（与 0.1.6 配方一致，见上文 L20）。
+- 发布：`pnpm publish dsh-plugin-doc-work-0.1.11.tgz --access public --no-git-checks` ✅ Published（rc=0，12-16 午间）。
+- **线上端到端验讫**（发布后约 1.5 分钟，round=1）：`dist-tags.latest=0.1.11`、版本行 `shasum=162e3735dfd25245560b7dd16588c087652ff2e1`＝本地 tarball sha1 **全等**、`repository=git+https://github.com/12lai12/dsh-plugin-doc-work.git`、**tarball HEAD 200**；npmmirror `latest=0.1.11`（PUT sync 受理后即跟上）。
+- 市场映射重建：目录仓 build-site.yml 每日 02:23 UTC 定时 probe；下一次日探后条目 install 命令应切成 `dsh plugin add dsh-plugin-doc-work`。复查法：本机市场缓存 `catalog-served\v1\*.json` 该条目 `npm` 字段非 null。
+
+## v0.1.12（2026-12-16）——发布卫生版：抹除作者环境痕迹
+
+- 触发：自查发布物发现 `fixtures/sample-formulas.xlsx` 元数据 `lastModifiedBy` 带生成机 Office 账号真实姓名（0.1.1~0.1.11 全部中招）；另有「本机实测」等作者机器叙事措辞 9 处。
+- 处置：源仓 `doc-work` 卫生版 v0.1.11（commit 3fdebca 已推）；本包 0.1.12 重打 payload 同号。xlsx 逐条比对仅 core.xml 差异，公式/缓存值原样；lint 双仓 0/0、哨兵 PASS。
+- npm：`pnpm publish` 0.1.12；旧版 0.1.1~0.1.11 全部 deprecate（「样本元数据含个人姓名，请升级 0.1.12」）。npm 上旧 tarball 无法事后抹除，deprecate 是现行手段。
+- 仓库卫生：历史打包件（0.1.1/0.1.6~0.1.10.tgz）曾被 git 追踪——`git rm --cached` 出库并 ignore `*.tgz`。**注意：这些 blob 在 GitHub 历史提交里仍可翻出姓名，彻底清除需重写历史（force push），待作者决定。**
+- 鉴权：临时 userconfig `%TEMP%\dsh-npm-auth-0112.ini`，发布与 deprecate 完成后已删除。
