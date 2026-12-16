@@ -143,3 +143,24 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
 - 残留窗口：GitHub 对旧对象有 GC 延迟——源仓旧 main 已 404，封装仓旧 main（f74c728）暂仍可
   直接访问；数日内会自然失效，急清可走 support@github.com 请求对象移除。
 - 注意：外部若有按旧 SHA 的引用（本档上一节的 a575f0e94e12 等 shasum 行）历史链已断，属预期。
+
+## v0.1.13（2026-12-16）——payload 升到 doc-work v0.1.12（WPS 适配）
+
+- payload＝上游 v0.1.12（d579bd6）去 `tools/`：**69 文件 / 1,017,279 B**（含新增 `scripts/office_suite.ps1`
+  与 `scripts/wps_convert_com.ps1`）；`check-version.mjs` 三方同号 PASS（package＝docWork.version＝
+  payload CHANGELOG 首版＝0.1.13）。
+- 门禁（都用**发布副本**复跑过，不只工作树）：`skill_lint` 0 FAIL/0 WARN；`regress --full --strict`
+  26/26 绿、0 跳过；发布副本内单独跑 `wps-native-roundtrip` 亦 GREEN，跑完 payload 仍 69 文件未脏。
+- tarball：`dsh-plugin-doc-work-0.1.13.tgz` 586,613 B，sha1 `082e7ee60aa66aa4d94f8e33d2d71253e6057bc2`；
+  包内 72 项、payload 68 项（npm 一贯剥 `.gitignore`，非本轮回归）、无 `__pycache__`/`tools/` 残留。
+- **发布卡在 npm 待审（重要）**：`pnpm publish` 首跑回 `✅ Published`，但线上 404；重发得
+  `E409 Cannot publish over previously staged version "0.1.13"`。实测 tarball `HEAD 200`（文件已上到
+  registry 存储），而 packument 无 0.1.13、`time` 无该键——即版本处于 **staged（待审）**，未正式发布。
+  结论：**别信 pnpm 那句 ✅，判发布成不成只看 packument 与 tarball 端点**。旧版 0.1.11/0.1.12 发布后
+  约 1.5 分钟即可见，本轮未见——需到 npm 网页端/账户邮件看是否有确认或安全审查要求；放行前
+  npmmirror 与市场映射都无从同步（mirror 现 latest 取空、无 0.1.13）。
+- 市场映射另一处待观察：本机市场缓存里 `dsh-plugin-doc-work` 条目仍 `npm: null`、install 走
+  `github:12lai12/dsh-plugin-doc-work`。原因不是包写错——npm 侧 `repository` 已指回收录仓，
+  而是日探跑在 03:45 UTC，而 0.1.11/0.1.12 发布在 04:35/07:35 UTC（探针在发布之前）。
+  复核法同旧例：下一次 02:23 UTC 日探后看缓存条目 `npm` 字段是否非 null。
+- 凭据：临时 userconfig `%TEMP%\dsh-npm-auth-0113.ini`，用完即删并核验不存在（本文件发布后共清两次）。
