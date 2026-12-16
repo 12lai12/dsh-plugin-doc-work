@@ -164,3 +164,32 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
   而是日探跑在 03:45 UTC，而 0.1.11/0.1.12 发布在 04:35/07:35 UTC（探针在发布之前）。
   复核法同旧例：下一次 02:23 UTC 日探后看缓存条目 `npm` 字段是否非 null。
 - 凭据：临时 userconfig `%TEMP%\dsh-npm-auth-0113.ini`，用完即删并核验不存在（本文件发布后共清两次）。
+
+## v0.1.14（2026-12-16）——payload 升到 doc-work v0.1.13（第八份外部实测修复）
+
+- 触发：第八份外部评测 `dsh-plugin-doc-work-0.1.13-实测使用报告.docx`（真机逐条跑命令，P1×3/P2×3/P3×7）。
+  结论「WPS 适配可合，三条 P1 随 0.1.14 发」；本报告每条指控都先经本机 grep/实测复核再落码，
+  其中 P3「PAGE 域扫描面」一条经复算**改判**：扫描面本就覆盖 header/footer 部件，真正漏的是
+  `fldSimple` 简写形态——修的是正则形态，不是扫描范围（纪律二：外部修法必须本机复核再落）。
+  本机复算另抓出报告没走到的第四处：`toc-from-pdf` 即便补上 import os，旧解析只认 `/Dest`，
+  而 Word/pymupdf 书签写 `/A(GoTo)`——页码会整表 null，换个姿势假绿。一并修并加名册格钉死。
+- payload＝上游 v0.1.13（cb2885f）去 `tools/`：**71 文件**（含包壳节；去包壳节与
+  `git archive v0.1.13` 逐文件 hash 71/71 全等）。名册 26→**30 格**、样本 +2（`bookmarked.pdf`、
+  `fill-badshape.json`）。
+- **三口径发布卫生（收 P3-1 建议）**：`check-version.mjs` 新增派生断言——git 树 71/1,043,172B、
+  npm 发布包 70/1,043,038B（npm 剥 `.gitignore` 134B）、装机副本 67/1,041,119B（再跳 `.github`
+  三件/1,919B）同屏打印，`docWork.payloadNpm`/`docWork.payloadMaterialized` 声明与实况不符 pack 即中断。
+  该哨兵上线第一次跑就抓到申报数没跟包壳节增量的问题——判据在场才有意义，此条为证。
+- 门数据（改前/改后各一次，报告 §9 要求）：改前基线 `regress --full --strict` 26/26 绿 0 跳过
+  （`_dsh\tmp\regress-before.log`）；改后 `make_fixtures --check` 39 项 FAIL 0、`skill_lint` 0/0、
+  `selftest` FAIL 0、`regress --full --strict` 30 格 29 绿 1 红——红格 `entry-interpreter` 系跑册时
+  外层多设 `DOC_WORK_LIBS` 让裸 venv 跳过重解，按基线口径单格复跑 1/1 绿（312s），记**测试方环境假红**；
+  环境正确即 30/30。新增四格首跑全绿（toc-from-pdf-both / render-kit-forced / wps-channel-label / fill-bad-shape）。
+- 修本轮自伤两处（诚实记）：edit 落盘剥掉 5 个 .ps1 的 UTF-8 BOM、py_compile 试跑在 scripts/ 落下
+  `__pycache__`——都被 lint 外壳编码与字节码卫生判据当场抓住、当轮修回。判据咬住了自己的作者。
+- tarball：`dsh-plugin-doc-work-0.1.14.tgz` **599,047 B**、包内 74 项、payload 70 项、零 `.pyc`/`_tmp`，
+  sha1 `a0f7e37d2e18edeea343af540f50875abf520162`（包壳节定稿后重打，旧值 599,025/3db053b2 作废）。
+- [ ] **待用户动作**：① 两仓 push（`ssh.github.com:443` 通道，撤/还 insteadOf 照旧例）；② npm 发布需
+  重建粒度令牌（旧令牌已删）后 `pnpm publish --registry=https://registry.npmjs.org --no-git-checks`，
+  验讫只看 packument＋shasum＋tarball HEAD（0.1.13 的 staged 教训）；③ **自用副本永久停同步（2026-12-16 用户拍板，长期规矩，见 项目档案 §5 纪律四）**：修插件的动因是反馈者报问题→改完发出去给用户用；自用那一套已契合，够用了——今后任何版本、任何理由都不再动 `_dsh\skills\doc-work`＋`_dsh\scripts\doc-work`，要同步只在用户主动开口时做。本轮曾按旧 runbook 先行同步，已全部回滚（回滚源 `_dsh\备份\doc-work-自用隔离前-20261216-124740`，回滚后私门 lint 0/0、quick 15/15 复验绿）；④ 市场文案两处
+  「26 格」在目录仓，需随 PR 更新（MARKET-COPY 已改 30 格）。

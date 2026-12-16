@@ -4,7 +4,7 @@
 // 1. 落点刻意选在 skill provider 的默认发现根 user-dsh（asar 源码 dsh-skill-filesystem：
 //    includeDefaultRoots → dshHome/skills），因此**不需要**动 customSkillDirs；尤其不能把它
 //    指进 profiles\...\node_modules——watch 目录句柄钉死该目录及全部祖先，升级/重装自伤
-//    （机制与工作区实测见 文档/插件开发.md「插件挂载机制的硬事实」）。
+//    （机制与工作区实测见 文档/写入闸所管/插件开发.md「插件挂载机制的硬事实」）。
 // 2. 材料化=复制不是联接，带内容戳（payload 全树 sha256；v0.1.1 起 overlay 已并入仓库 scripts/）：
 //    戳合 → 直接 return（重启 N 次零改写，也不扫描、不清孤儿——设计如此）；
 //    仅 payload 变更那一次做覆盖式同步 + 清孤儿；
@@ -119,8 +119,8 @@ function dshHome() {
   return join(homedir(), '.dsh')
 }
 
-// 首启自检走**用户真入口 docwk.ps1**（powershell -File），凭证与用户所见同源；
-// detached 落文件、60s 硬杀，不阻塞启动。payload 与仓库 git 树保持逐字节一致（无补丁），
+// 无自动首启自检（与设计要点 5 同口径）：曾计划的 detached doctor 自检路径已在 v0.1.1 前移除，
+// 别再按旧注释把它加回 apply。payload 与仓库 git 树保持逐字节一致（无补丁），
 // 解释器发现链全靠 docwk.ps1 自身（DSH 派生子进程 env 实测 62 键，USERPROFILE/DSH_HOME 俱在）。
 export function apply(ctx, config = {}) {
   const home = dshHome()

@@ -44,10 +44,32 @@ else {
   if (b !== bytes) fails.push('docWork.payload 记 ' + b + ' B，实际 ' + bytes)
 }
 
+// 派生口径断言（第七份外部评测 P3-1：README 写 git 树口径、装机者按发布包自检必红）：
+// npm 一律剥 .gitignore；材料化按 index.js SKIP_DIRS 再跳 .github 三件。两处数字由本哨兵从实况算出，
+// docWork.payloadNpm / docWork.payloadMaterialized 若声明则必须对得上，写错即拦。
+function pair(str) {
+  const m = String(str || '').match(/(\d+)\s*文件\s*\/\s*([\d,]+)\s*B/)
+  return m ? [Number(m[1]), Number(m[2].replace(/,/g, ''))] : null
+}
+const gi = files.filter((r) => r.split('/').pop() === '.gitignore')
+const giBytes = gi.reduce((s, r) => s + statSync(join(PAYLOAD, r)).size, 0)
+const npmFiles = files.length - gi.length
+const npmBytes = bytes - giBytes
+const gh = files.filter((r) => r.split('/')[0] === '.github')
+const ghBytes = gh.reduce((s, r) => s + statSync(join(PAYLOAD, r)).size, 0)
+const matFiles = npmFiles - gh.length
+const matBytes = npmBytes - ghBytes
+const pn = pair(PKG.docWork && PKG.docWork.payloadNpm)
+if (pn && (pn[0] !== npmFiles || pn[1] !== npmBytes)) fails.push('docWork.payloadNpm 记 ' + pn.join('/') + '，发布包实测 ' + npmFiles + '/' + npmBytes + 'B（差在 .gitignore ' + giBytes + 'B）')
+const pm = pair(PKG.docWork && PKG.docWork.payloadMaterialized)
+if (pm && (pm[0] !== matFiles || pm[1] !== matBytes)) fails.push('docWork.payloadMaterialized 记 ' + pm.join('/') + '，装机口径实测 ' + matFiles + '/' + matBytes + 'B（再跳 .github ' + ghBytes + 'B）')
+
 const dc = PKG.docWork && PKG.docWork.commit
 if (dc && !/^[0-9a-f]{7,40}$/.test(String(dc))) fails.push('docWork.commit=「' + dc + '」不像 SHA')
 
-console.log('SCANNED payload 文件=' + files.length + ' 字节=' + bytes + ' changelog=' + (clVer || '未识别') + ' package=' + PKG.version + ' docWork=' + ((PKG.docWork && PKG.docWork.version) || '未声明') + ' commit=' + ((PKG.docWork && PKG.docWork.commit) || '未声明'))
+// 三口径同屏打印：外部按哪一档自检都对得上（第七份外部评测 P3-1）
+console.log('SCANNED payload 文件=' + files.length + ' 字节=' + bytes + ' 发布包=' + npmFiles + '/' + npmBytes + 'B 装机=' + matFiles + '/' + matBytes + 'B' +
+  ' changelog=' + (clVer || '未识别') + ' package=' + PKG.version + ' docWork=' + ((PKG.docWork && PKG.docWork.version) || '未声明') + ' commit=' + ((PKG.docWork && PKG.docWork.commit) || '未声明'))
 for (const f of fails) console.log('FAIL ' + f)
 console.log(fails.length ? '版本一致性 FAIL 合计 ' + fails.length : 'VERSION-CHECK PASS')
 process.exit(fails.length ? 1 : 0)

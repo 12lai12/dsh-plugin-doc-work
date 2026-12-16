@@ -10,7 +10,7 @@
 1. **假绿会变红，而且是被机器判红。** 文档工具最贵的事故不是报错，是「全绿交付了错东西」。这里每条判据都有退码语义：
    渲染少出一张图 → 退 3 并点名缺哪页；扫描件硬转 docx → 退 5 拒绝，而不是产出一个看似成功的空壳；
    Excel 公式缓存是旧值 → 重算比对后出声。目录页码不靠估——实测回填，两套程序量出来差 1 页会写进交付说明而不是瞒着你。
-2. **自带回归名册，改技能必须附输出。** 26 格「历史翻车样本 × 判据」矩阵（`docwk.py regress`）＋ 断言自检（`selftest`
+2. **自带回归名册，改技能必须附输出。** 30 格「历史翻车样本 × 判据」矩阵（`docwk.py regress`）＋ 断言自检（`selftest`
    专门验证每条判据真的会咬人）＋ 技能自审（`skill_lint` 查交叉引用断裂、个案数值泄漏、判据没探针、发布物带本机痕迹）。
    这三层在同类技能里罕见：它意味着你拿到的判据是被反复证伪过的，不是 prompt 里的一句愿望。
 3. **中文排版专用判据。** 首行缩进 `firstLine` 与 `firstLineChars` 双声明打架、汉字 run 缺 `w:eastAsia` 声明导致字体被替代、
@@ -74,14 +74,14 @@ pip --user 装进宿主解释器，**需要下载合计约 60MB 量级**，首�
 
 ---
 
-技能本体开源：github.com/12lai12/doc-work。本插件 payload 对应 v0.1.12（本包 0.1.13），与该版检出的仓库树逐字节一致（不含维护件 tools/；名册样本 fixtures/ 随包，装好的机器也能跑 `regress` 自验——26 格（含 6 格专测 WPS 通道：KWPS 出图、KET 重算、KWPP 量溢出、.wps 往返、WPS 命令行转换、钉通道不许谎报），含历轮外部评测的反形态样本；v0.1.10 起 Windows 子脚本自带执行策略旁路，5.1-only/Restricted 机器装完即用；v0.1.12 起 WPS 成为正式通道）。
+技能本体开源：github.com/12lai12/doc-work。本插件 payload 对应 v0.1.13（本包 0.1.14），与该版检出的仓库树逐字节一致（除 payload CHANGELOG 的包壳节；不含维护件 tools/；名册样本 fixtures/ 随包，装好的机器也能跑 `regress` 自验——30 格（含 6 格专测 WPS 通道：KWPS 出图、KET 重算、KWPP 量溢出、.wps 往返、WPS 命令行转换、钉通道不许谎报；另有第八份评测补的四格：toc 两条路、强制 Kit 渲图、分列不串标、fill 形态错），含历轮外部评测的反形态样本；v0.1.10 起 Windows 子脚本自带执行策略旁路，5.1-only/Restricted 机器装完即用；v0.1.12 起 WPS 成为正式通道）。
 
 ## F. 市场条目描述（提交目录仓用）
 
 **zh**
 
-> 面向 Word/PPT/Excel/PDF 的作业技能，强项是让交付**可自证**：26 格回归名册＋断言自检＋退码分级，把「全绿却交错」判成红；中文排版专用判据（eastAsia 字体、缩进双声明、图注引用、目录页码实测回填）；Windows 下微软 Office 与 WPS 双套件实量版式与页码，还能直接吃 .wps/.et/.dps 原件；装完即用，走了哪条通道永远自己说。
+> 面向 Word/PPT/Excel/PDF 的作业技能，强项是让交付**可自证**：30 格回归名册＋断言自检＋退码分级，把「全绿却交错」判成红；中文排版专用判据（eastAsia 字体、缩进双声明、图注引用、目录页码实测回填）；Windows 下微软 Office 与 WPS 双套件实量版式与页码，还能直接吃 .wps/.et/.dps 原件；装完即用，走了哪条通道永远自己说。
 
 **en**
 
-> Office document skill for Word/PPT/Excel/PDF whose strength is self-auditing deliverables: a 26-cell regression roster, self-tests that prove each assertion bites, and exit-code semantics that turn "all green, wrong file" into a red failure. Purpose-built checks for CJK typography (eastAsia fonts, conflicting indent declarations, caption references, measured TOC page numbers). On Windows it measures layout and pagination through real COM with either Microsoft Office or WPS 12, reads native .wps/.et/.dps originals, and always prints which channel was used.
+> Office document skill for Word/PPT/Excel/PDF whose strength is self-auditing deliverables: a 30-cell regression roster, self-tests that prove each assertion bites, and exit-code semantics that turn "all green, wrong file" into a red failure. Purpose-built checks for CJK typography (eastAsia fonts, conflicting indent declarations, caption references, measured TOC page numbers). On Windows it measures layout and pagination through real COM with either Microsoft Office or WPS 12, reads native .wps/.et/.dps originals, and always prints which channel was used.
