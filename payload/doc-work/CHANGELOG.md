@@ -2,6 +2,17 @@
 
 遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本。
 
+## v0.1.11 - 2026-12-16
+
+包壳版：技能内容与 v0.1.10 逐字节一致，仅修发布元数据。
+
+### 修复
+
+- **package.json `repository` 指回收录仓库 `12lai12/dsh-plugin-doc-work`**（原指向上游开发仓 `doc-work`）。
+  目录侧按「已发布包的 repository 必须指回收录仓库」自动关联 npm 映射，指错导致市场条目 `npm: null`、
+  只发 git 源安装命令；git 源在安装前触发宿主 plugin-manager 的 GitHub 连通预检（默认 5s），
+  github.com 不可直连的机器上安装必被掐死。改指后市场重建映射即走 npm registry 安装，绕开预检。
+
 ## v0.1.10 - 2026-12-15
 
 按第六份外部复测报告（v0.1.9 复测：N1–N5 全收，残留两条判据口径）与 v0.1.7 装机实测报告
