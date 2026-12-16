@@ -130,3 +130,16 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
 - npm：`pnpm publish` 0.1.12；旧版 0.1.1~0.1.11 全部 deprecate（「样本元数据含个人姓名，请升级 0.1.12」）。npm 上旧 tarball 无法事后抹除，deprecate 是现行手段。
 - 仓库卫生：历史打包件（0.1.1/0.1.6~0.1.10.tgz）曾被 git 追踪——`git rm --cached` 出库并 ignore `*.tgz`。**注意：这些 blob 在 GitHub 历史提交里仍可翻出姓名，彻底清除需重写历史（force push），待作者决定。**
 - 鉴权：临时 userconfig `%TEMP%\dsh-npm-auth-0112.ini`，发布与 deprecate 完成后已删除。
+
+## 历史重写（2026-12-16）
+
+- 动因：旧版 tgz（0.1.1~0.1.10）曾被两仓 git 追踪，内层样本 xlsx 元数据带姓名；仅出库不清历史。
+- 手段：镜像 clone → `git filter-branch --index-filter`（xlsx blob 统一替换为干净版 870a9560；
+  封装仓另剔全部 tgz 路径）→ 强推 GitHub（双仓 main＋全部 tags 换链）。git-filter-repo 在
+  本机沙箱下静默空转，弃用；filter-branch 原生可用。
+- 新锚点：doc-work main=d2b6d37；dsh-plugin-doc-work main=a6775d8。本地两仓已同步新历史并
+  gc prune，全历史复扫仅剩干净 blob。原历史镜像留档 `_dsh\备份\*-原历史镜像-*.git`（含姓名，
+  属本机私有，不外发）。
+- 残留窗口：GitHub 对旧对象有 GC 延迟——源仓旧 main 已 404，封装仓旧 main（f74c728）暂仍可
+  直接访问；数日内会自然失效，急清可走 support@github.com 请求对象移除。
+- 注意：外部若有按旧 SHA 的引用（本档上一节的 a575f0e94e12 等 shasum 行）历史链已断，属预期。
