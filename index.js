@@ -20,6 +20,14 @@
 //    有控制台的同步调用（spawnSync pwsh -File docwk.ps1 doctor）正常 rc=0 输出齐——限制在 detached 场景，
 //    不是"spawn 一律不行"，别把偶发写成规律，也别再随手把自动自检加回 apply。
 //    用户想验通道跑一句：pwsh -File ~/.dsh/skills/doc-work/scripts/docwk.ps1 doctor（README 同）。
+// 6. 卸载=盘上清场（v0.1.14，装机方反馈拍板）：cordis 会把 apply 返回的函数收集为 fiber 析构
+//    （@deepseek-ai/cordis lib：`typeof effect === "function" → runner.collect(effect)`），而应用内
+//    「停用/卸载」都会先停插件（dsh-plugin-manager 源码注释原话：its plugins stop first）——所以卸载
+//    由本包自己扫三处：材料化副本（含 _tmp/fixtures 运行产物）、心跳目录、~/.cache/doc-work 缓存落点。
+//    护栏两条：①dest 必须带本插件内容戳才删（无戳/戳不符＝用户自己的东西，不动——与升级侧同一原则）；
+//    ②pip --user 装进解释器的库不删（共享资源，删了伤用户别的工具），README 指路 pip uninstall。
+//    已知盲区：不经过宿主的路径（手删 node_modules、离线改 profile 再重启）无 dispose 窗口，只能手动
+//    删 skills 目录——文档如实写明，不假称全清。
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
@@ -119,6 +127,33 @@ function dshHome() {
   return join(homedir(), '.dsh')
 }
 
+// 卸载析构的实体：只认「本插件盖过章」的目录（设计要点 6）。
+function uninstallSweep(dest, hbPath, logger) {
+  const say = (m) => { if (logger && logger.info) logger.info('doc-work-plugin 卸载清理:', m) }
+  const stampPath = join(dest, STAMP)
+  if (existsSync(stampPath)) {
+    let st = null
+    try { st = JSON.parse(readFileSync(stampPath, 'utf8')) } catch { st = null }
+    if (st && st.plugin === PKG.name) {
+      try { rmSync(dest, { recursive: true, force: true }); say('已删材料化副本 ' + dest) }
+      catch (e) { say('删除失败（可能被 Word 占用，关掉 Office 再删或重启后手删）: ' + dest + ' ' + (e && e.message)) }
+    } else {
+      say('戳不认主，保留目录不删: ' + dest)   // 有戳但 plugin 不是本包——不是我们的资产
+    }
+  } else if (existsSync(dest)) {
+    say('目录无本插件戳（用户自己的东西），保留: ' + dest)
+  }
+  const hbDir = dirname(hbPath)
+  try {
+    if (existsSync(join(hbDir, 'heartbeat.json'))) { rmSync(hbDir, { recursive: true, force: true }); say('已删心跳目录 ' + hbDir) }
+  } catch (e) { say('心跳目录删除失败: ' + hbDir + ' ' + (e && e.message)) }
+  try {
+    const cache = join(homedir(), '.cache', 'doc-work')   // 脚本侧 venv/中间产物的兜底落点（档案 §7 口径）
+    if (existsSync(cache)) { rmSync(cache, { recursive: true, force: true }); say('已删缓存 ' + cache) }
+  } catch (e) { say('缓存删除失败: ' + (e && e.message)) }
+  // pip --user 装的库不清（解释器共享资源）——README「卸载」节给用户 pip uninstall 指路。
+}
+
 // 无自动首启自检（与设计要点 5 同口径）：曾计划的 detached doctor 自检路径已在 v0.1.1 前移除，
 // 别再按旧注释把它加回 apply。payload 与仓库 git 树保持逐字节一致（无补丁），
 // 解释器发现链全靠 docwk.ps1 自身（DSH 派生子进程 env 实测 62 键，USERPROFILE/DSH_HOME 俱在）。
@@ -144,4 +179,6 @@ export function apply(ctx, config = {}) {
   if (result.action === 'error' && ctx && ctx.logger && ctx.logger.warn) {
     ctx.logger.warn('doc-work-plugin: 材料化失败:', result.error)
   }
+  // 返回函数＝cordis fiber 析构（设计要点 6）：停用/卸载时随 dispose 触发，全量清场。
+  return () => uninstallSweep(dest, hbPath, ctx && ctx.logger)
 }

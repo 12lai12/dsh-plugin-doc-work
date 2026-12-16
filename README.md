@@ -57,9 +57,17 @@ pwsh -File "$HOME\.dsh\skills\doc-work\scripts\setup_pdf.ps1" -Index ""
 
 ## 卸载
 
-1. 市场里卸载本插件（常规流程，重启后生效）。
-2. 删除 `~/.dsh/skills/doc-work`。运行中的 DSH 对被监视目录持有句柄，整目录删除若被拒绝，
-   先把里面内容删空（根目录内删文件不受影响），空目录在重启后即自由删除。
+**0.1.14 起：应用内停用/卸载会自动清场**，插件把清理注册为运行时析构，卸载时依次删除
+`~/.dsh/skills/doc-work`（材料化副本，含 `_tmp/`、`fixtures/` 等运行产物）、心跳目录
+`~/.dsh/dsh-plugin-doc-work`、脚本缓存 `~/.cache/doc-work`。护栏：**带本插件内容戳的目录才删**——
+你自己放的同名目录（无戳）原样保留（见「撞名保护」）。
+
+两类残留不在自动清场范围，需自理：
+- **pip 库**：`docwk.py setup` 装进解释器 user site 的依赖是共享资源，卸载不碰（删了会伤你别的
+  Python 工具）。想清账：`python -m pip uninstall pymupdf pdf2docx pdfplumber reportlab docxtpl rapidocr-onnxruntime`。
+- **离线盲区**：不经宿主的路径（手删 node_modules、直接改 `dsh.profile.bundles` 后重启）没有析构
+  窗口，上面的目录要手动删；若删除被拒，是运行中的 DSH 还持句柄——先停用插件或重启再删，
+  或先删空内容、空目录重启后即自由。0.1.13 及更早版本装上的，卸载走的就是这条手动路径。
 
 ## 撞名保护
 

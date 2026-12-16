@@ -187,8 +187,18 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
   环境正确即 30/30。新增四格首跑全绿（toc-from-pdf-both / render-kit-forced / wps-channel-label / fill-bad-shape）。
 - 修本轮自伤两处（诚实记）：edit 落盘剥掉 5 个 .ps1 的 UTF-8 BOM、py_compile 试跑在 scripts/ 落下
   `__pycache__`——都被 lint 外壳编码与字节码卫生判据当场抓住、当轮修回。判据咬住了自己的作者。
-- tarball：`dsh-plugin-doc-work-0.1.14.tgz` **599,047 B**、包内 74 项、payload 70 项、零 `.pyc`/`_tmp`，
-  sha1 `a0f7e37d2e18edeea343af540f50875abf520162`（包壳节定稿后重打，旧值 599,025/3db053b2 作废）。
+- **卸载=盘上清场（用户指令 2026-12-16 深夜，装机方反馈「删了插件残留一堆」）**：`apply` 返回卸载析构——
+  cordis 契约（@deepseek-ai/cordis 4.2.0 lib 源码核读：`typeof effect === 'function' → runner.collect(effect)`）
+  把返回函数收进 fiber 析构；dsh-plugin-manager `removeBundle`/停用链都会先停 fiber（源码注释
+  "its plugins stop first"），所以应用内卸载必然触发清理。删三处：材料化副本（含戳校验，无戳/戳不认主
+  一律保留——撞名保护同原则）、心跳目录、`~/.cache/doc-work`。`pip --user` 库不清（共享资源，README 给
+  pip uninstall 指路）。离线盲区（手删 node_modules／改 profile 重启）无 dispose 窗口，README 如实写明
+  手动路径。**单测**（mock 两场景）：有戳→dest/心跳/缓存全清；无戳用户目录→保留、心跳照清。
+  附带损失如实记：单测跑真 homedir，把本机 `~/.cache/doc-work`（可再生 venv 缓存）一并清了，自用副本
+  本体 28 脚本＋SKILL＋`_tmp\regress` 核验无损。
+- tarball（终版，含卸载清场）：`dsh-plugin-doc-work-0.1.14.tgz` **600,811 B**、
+  sha1 `f837a709b43021c8f00315128f95baa6b1ce83eb`；payload 70 项、零 `.pyc`/`_tmp`。
+  历史作废值依次：599,025/3db053b2（首轮）→ 599,047/a0f7e37d（包壳定稿）→ 本终值。
 - [ ] **待用户动作**：① 两仓 push（`ssh.github.com:443` 通道，撤/还 insteadOf 照旧例）；② npm 发布需
   重建粒度令牌（旧令牌已删）后 `pnpm publish --registry=https://registry.npmjs.org --no-git-checks`，
   验讫只看 packument＋shasum＋tarball HEAD（0.1.13 的 staged 教训）；③ **自用副本永久停同步（2026-12-16 用户拍板，长期规矩，见 项目档案 §5 纪律四）**：修插件的动因是反馈者报问题→改完发出去给用户用；自用那一套已契合，够用了——今后任何版本、任何理由都不再动 `_dsh\skills\doc-work`＋`_dsh\scripts\doc-work`，要同步只在用户主动开口时做。本轮曾按旧 runbook 先行同步，已全部回滚（回滚源 `_dsh\备份\doc-work-自用隔离前-20261216-124740`，回滚后私门 lint 0/0、quick 15/15 复验绿）；④ 市场文案两处
