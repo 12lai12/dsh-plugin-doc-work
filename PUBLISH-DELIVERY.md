@@ -199,7 +199,11 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
 - tarball（终版，含卸载清场）：`dsh-plugin-doc-work-0.1.14.tgz` **600,811 B**、
   sha1 `f837a709b43021c8f00315128f95baa6b1ce83eb`；payload 70 项、零 `.pyc`/`_tmp`。
   历史作废值依次：599,025/3db053b2（首轮）→ 599,047/a0f7e37d（包壳定稿）→ 本终值。
-- [ ] **待用户动作**：① 两仓 push（`ssh.github.com:443` 通道，撤/还 insteadOf 照旧例）；② npm 发布需
-  重建粒度令牌（旧令牌已删）后 `pnpm publish --registry=https://registry.npmjs.org --no-git-checks`，
-  验讫只看 packument＋shasum＋tarball HEAD（0.1.13 的 staged 教训）；③ **自用副本永久停同步（2026-12-16 用户拍板，长期规矩，见 项目档案 §5 纪律四）**：修插件的动因是反馈者报问题→改完发出去给用户用；自用那一套已契合，够用了——今后任何版本、任何理由都不再动 `_dsh\skills\doc-work`＋`_dsh\scripts\doc-work`，要同步只在用户主动开口时做。本轮曾按旧 runbook 先行同步，已全部回滚（回滚源 `_dsh\备份\doc-work-自用隔离前-20261216-124740`，回滚后私门 lint 0/0、quick 15/15 复验绿）；④ 市场文案两处
-  「26 格」在目录仓，需随 PR 更新（MARKET-COPY 已改 30 格）。
+- **GitHub 已推验（2026-12-16 深夜，ssh-over-443 通道，insteadOf 未动因 push URL 已是 ssh）**：doc-work
+  `d579bd6..cb2885f` main＋新 tag `v0.1.13`；封装仓 `21601ad..110279e` main＋新 tag `v0.1.14`；
+  `ls-remote` 直验四指全等本地。npm 发布 22:5x 执行（whoami＝12lai12，publish 回 ✅），**当前 staged**：
+  packument 无 0.1.14、tarball HEAD 404——同 0.1.13 型受理态，后台轮询中，放行判据＝packument 出现
+  0.1.14 且 `dist.shasum`＝本地 `f837a709b43021c8f00315128f95baa6b1ce83eb` 全等＋tarball HEAD 200；
+  随后 PUT npmmirror sync。凭证 `%TEMP%\dsh-npm-auth-0114.ini` 验讫后删并核验。
+- **自用副本永久停同步**（2026-12-16 用户拍板，长期规矩，见 项目档案 §5 纪律四）：修插件的动因是反馈者报问题→改完发出去给用户用；自用那一套已契合——今后任何版本、任何理由都不再动 `_dsh\skills\doc-work`＋`_dsh\scripts\doc-work`，要同步只在用户主动开口时做。本轮曾按旧 runbook 先行同步，已全部回滚（回滚源 `_dsh\备份\doc-work-自用隔离前-20261216-124740`，回滚后私门 lint 0/0、quick 15/15 复验绿）。
+- [ ] **待用户动作**：① 撤销本次 npm 令牌（曾明文进会话）；② 市场条目文案两处「26 格」在目录仓，需随 PR 更新（MARKET-COPY 已改 30 格）；③ npm 放行验讫后收尾：npmmirror PUT sync、市场 npm 映射按 02:23 UTC 日探复查 `npm` 字段。
