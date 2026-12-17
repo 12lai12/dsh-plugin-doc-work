@@ -5,7 +5,7 @@ doc-work（办公文档作业技能）的 DeepSeek Harness 插件封装。装完
 
 ## 版本绑定
 
-payload 的 doc-work 树 ＝ 上游 v0.1.13 去掉 `tools/`（commit cb2885f），**71 文件 / 1,043,146 B**（`fixtures/` 名册样本已随包，安装副本也能跑 `regress`）。三口径以实际为准（外部评测 P3-1 曾指出单口径必让装机者自检踩空）：npm 发布包 **70 / 1,043,012 B**（npm 一律剥 `.gitignore` 134B）；装机副本 **67 / 1,041,093 B**（再跳 `.github` 三件/1,919B，见 index.js SKIP_DIRS）——三个数由 `check-version.mjs` 同屏断言，声明与实况不符 pack 即中断。**0.1.14 ＝ doc-work v0.1.13（第八份实测修复）**：三条 P1 全修——`toc-from-pdf` 死链（缺 import os、无书签 max 空崩、`/A(GoTo)` 书签页码全空）、Kit 降级渲图 EEXIST 空手退 3、`wps-convert` 命中微软侧串标 `CHANNEL=wps-com`；三条 P2（原生 .wps/.et/.dps 经入口可达、`fill --packs` 形态错不再假绿/裸栈、`word-measure`/`pptx-measure` 入口别名）；七条 P3（含 PAGE 域 fldSimple 形态、fitz 警告静音、PDFLIBS 点名缺库后果、退码读法附注）；名册 26→30 格（四条 P1/P2 盲区各钉一格，样本 +2）。**0.1.13 ＝ doc-work v0.1.12（WPS 适配）**：WPS 从「判为不可用」升为正式 COM 通道（`office_suite.ps1` 统一判族与收尾，`CHANNEL=wps` 与 `CHANNEL=word` 分列口径），新增 `wps-convert`（金山自带命令行，免 COM，吃 .wps/.et/.dps），修定序判据的命名空间盲区与 `_reap_word_pids` 的元组缺陷（后者使 v0.1.10 起承诺的按 PID 收尾从未生效），名册 20→26 格；0.1.12/0.1.11 为发布卫生版（样本元数据与措辞中性化，技能行为零改动）；0.1.11 包壳修市场 npm 映射；0.1.10 收第六轮复测残留（代码段格式判据、样式继承字号出声）与 v0.1.7 装机实测通道层十条（子脚本执行策略旁路、壳三级兜底、Word 超时按 PID 收尾、doctor 探针、入口口径、lint 对齐），名册 20 格。0.1.8 收第五轮复测：重解路径的丢退码／丢引号／标记被子进程继承三条静默一次收口（`os.execv`→`subprocess.call`），外加代码段误判、`DOC_WORK_PYTHON` 文档口径、章号夹空格、裸 venv 替身两处——改动全在那一条路径上，名册不新开格（判据并进 `entry-interpreter`，三步升五步）。上游 commit 见 `docWork.commit`。
+payload 的 doc-work 树 ＝ 上游 v0.1.14 去掉 `tools/`（commit b20b927），**76 文件 / 1,104,390 B**（`fixtures/` 名册样本已随包，安装副本也能跑 `regress`）。三口径以实际为准（外部评测 P3-1 曾指出单口径必让装机者自检踩空）：npm 发布包 **75 / 1,104,256 B**（npm 一律剥 `.gitignore` 134B）；装机副本 **72 / 1,102,337 B**（再跳 `.github` 三件/1,919B，见 index.js SKIP_DIRS）——三个数由 `check-version.mjs` 同屏断言，声明与实况不符 pack 即中断。**0.1.15 ＝ doc-work v0.1.14（第 10 份外部评测 F1–F6 收口）**：别名带参即崩（`_measure_pass` 的 str+list，连带 `--keys` 逗号拆真）、`fill --packs` 三种静默假绿（未知 mode／frag 空 old／para 非数值）逐条判红退 1、`toc-patch` 全 miss 不写文件退 1 给 run 拆分出路、render 中间 PDF 离开 %TEMP%（`EXPORT_TMP=` 契约行＋四路径清理，九组对照挂死判据入 pitfalls §18）、render 超时透出子进程 T_* 行、`setup` 开口报影响面、第 9 份 D3 补修（无 BOM 的 UTF-16BE 书签标题，物化码核对确认上轮未修）；另按第 11 份评测撤回「卸载自动清场」宣称——DSH 0.3.0-rc.3 实测停用/卸载链不回调插件析构，清场改显式 `docwk.py sweep`（只删戳认主），materialize 增戳归属校验堵他人戳接管。名册 30→33 格、样本 +5。**0.1.14 ＝ doc-work v0.1.13（第八份实测修复）**：三条 P1 全修——`toc-from-pdf` 死链（缺 import os、无书签 max 空崩、`/A(GoTo)` 书签页码全空）、Kit 降级渲图 EEXIST 空手退 3、`wps-convert` 命中微软侧串标 `CHANNEL=wps-com`；三条 P2（原生 .wps/.et/.dps 经入口可达、`fill --packs` 形态错不再假绿/裸栈、`word-measure`/`pptx-measure` 入口别名）；七条 P3（含 PAGE 域 fldSimple 形态、fitz 警告静音、PDFLIBS 点名缺库后果、退码读法附注）；名册 26→30 格（四条 P1/P2 盲区各钉一格，样本 +2）。**0.1.13 ＝ doc-work v0.1.12（WPS 适配）**：WPS 从「判为不可用」升为正式 COM 通道（`office_suite.ps1` 统一判族与收尾，`CHANNEL=wps` 与 `CHANNEL=word` 分列口径），新增 `wps-convert`（金山自带命令行，免 COM，吃 .wps/.et/.dps），修定序判据的命名空间盲区与 `_reap_word_pids` 的元组缺陷（后者使 v0.1.10 起承诺的按 PID 收尾从未生效），名册 20→26 格；0.1.12/0.1.11 为发布卫生版（样本元数据与措辞中性化，技能行为零改动）；0.1.11 包壳修市场 npm 映射；0.1.10 收第六轮复测残留（代码段格式判据、样式继承字号出声）与 v0.1.7 装机实测通道层十条（子脚本执行策略旁路、壳三级兜底、Word 超时按 PID 收尾、doctor 探针、入口口径、lint 对齐），名册 20 格。0.1.8 收第五轮复测：重解路径的丢退码／丢引号／标记被子进程继承三条静默一次收口（`os.execv`→`subprocess.call`），外加代码段误判、`DOC_WORK_PYTHON` 文档口径、章号夹空格、裸 venv 替身两处——改动全在那一条路径上，名册不新开格（判据并进 `entry-interpreter`，三步升五步）。上游 commit 见 `docWork.commit`。
 **上游发新版必须同步重打本插件**——两边漂了没人知道。0.1.5 起本包版本号与 payload 的 doc-work 版本号**同号**（stamp 里的 `pluginVersion` 即特性基线，外部按它判版本，不必再对照两个号）；漂移由 `scripts/check-version.mjs` 在 `prepack` 拦下（断言包版本＝docWork.version＝payload CHANGELOG 首版，且 payload 实际文件数/字节数＝`docWork.payload` 写的口径，任一不符退 1 中断打包发布）。
 
 ## 装好之后
@@ -57,21 +57,29 @@ pwsh -File "$HOME\.dsh\skills\doc-work\scripts\setup_pdf.ps1" -Index ""
 
 ## 卸载
 
-**0.1.14 起：应用内停用/卸载会自动清场**，插件把清理注册为运行时析构，卸载时依次删除
-`~/.dsh/skills/doc-work`（材料化副本，含 `_tmp/`、`fixtures/` 等运行产物）、心跳目录
-`~/.dsh/dsh-plugin-doc-work`、脚本缓存 `~/.cache/doc-work`。护栏：**带本插件内容戳的目录才删**——
-你自己放的同名目录（无戳）原样保留（见「撞名保护」）。
+**0.1.15 起撤回「自动清场」宣称**：第 11 份外部实测（DSH 0.3.0-rc.3）证实宿主的停用/卸载链
+**不会回调插件 apply 返回的析构**——0.1.14 那句宣称在当前宿主身上从不发生（析构注册仍留在代码里，
+宿主将来支持即自动生效）。卸载改为两步，且正因为宿主不删盘，装好的脚本在卸载后仍然可跑：
 
-两类残留不在自动清场范围，需自理：
+1. 市场 / `plugin_manager` 停用或卸载 `dsh-plugin-doc-work`；
+2. 清残骸（一条命令，先看再删）：
+   `powershell -NoProfile -ExecutionPolicy Bypass -File %USERPROFILE%\.dsh\skills\doc-work\scripts\docwk.ps1 sweep --yes`
+
+`sweep` 不带 `--yes` 是 dry-run，列出三处：材料化副本 `~/.dsh/skills/doc-work`、心跳目录
+`~/.dsh/dsh-plugin-doc-work`、脚本缓存 `~/.cache/doc-work`。护栏与升级侧同一原则：
+**只删戳认主（带本插件内容戳）的目录**，你自己放的同名目录（无戳/戳不认主）原样保留并出声。
+技能副本已被手删时直接手动删上面三个目录；删除被拒是运行中的 DSH 还持句柄，重启后再删。
+
+两类残留不在清场范围，需自理：
 - **pip 库**：`docwk.py setup` 装进解释器 user site 的依赖是共享资源，卸载不碰（删了会伤你别的
   Python 工具）。想清账：`python -m pip uninstall pymupdf pdf2docx pdfplumber reportlab docxtpl rapidocr-onnxruntime`。
-- **离线盲区**：不经宿主的路径（手删 node_modules、直接改 `dsh.profile.bundles` 后重启）没有析构
-  窗口，上面的目录要手动删；若删除被拒，是运行中的 DSH 还持句柄——先停用插件或重启再删，
-  或先删空内容、空目录重启后即自由。0.1.13 及更早版本装上的，卸载走的就是这条手动路径。
+- **离线盲区**：不经宿主的路径（手删 node_modules、直接改 `dsh.profile.bundles` 后重启）连
+  `sweep` 的落点脚本都可能没了——按上面三个路径手动删即可；0.1.13 及更早版本装上的同走这条手动路径。
 
 ## 撞名保护
 
-若 `~/.dsh/skills/doc-work` 已存在且不是本插件材料化的（无戳），插件**不会覆盖或删除**它，
+若 `~/.dsh/skills/doc-work` 已存在且不是本插件材料化的（无戳，或戳里 `plugin` 字段不是本包——
+0.1.15 起带他人戳同样按撞名处理，不再被静默改写接管），插件**不会覆盖或删除**它，
 心跳 `~/.dsh/dsh-plugin-doc-work/heartbeat.json` 会记 `action: conflict`（本机装了个"寂寞"是保护在做事，不是 bug）。处置：自行改名/移走该目录后重启。
 
 ## 装不上/「版本被弃用或从未发布」

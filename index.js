@@ -20,14 +20,15 @@
 //    有控制台的同步调用（spawnSync pwsh -File docwk.ps1 doctor）正常 rc=0 输出齐——限制在 detached 场景，
 //    不是"spawn 一律不行"，别把偶发写成规律，也别再随手把自动自检加回 apply。
 //    用户想验通道跑一句：pwsh -File ~/.dsh/skills/doc-work/scripts/docwk.ps1 doctor（README 同）。
-// 6. 卸载=盘上清场（v0.1.14，装机方反馈拍板）：cordis 会把 apply 返回的函数收集为 fiber 析构
-//    （@deepseek-ai/cordis lib：`typeof effect === "function" → runner.collect(effect)`），而应用内
-//    「停用/卸载」都会先停插件（dsh-plugin-manager 源码注释原话：its plugins stop first）——所以卸载
-//    由本包自己扫三处：材料化副本（含 _tmp/fixtures 运行产物）、心跳目录、~/.cache/doc-work 缓存落点。
-//    护栏两条：①dest 必须带本插件内容戳才删（无戳/戳不符＝用户自己的东西，不动——与升级侧同一原则）；
-//    ②pip --user 装进解释器的库不删（共享资源，删了伤用户别的工具），README 指路 pip uninstall。
-//    已知盲区：不经过宿主的路径（手删 node_modules、离线改 profile 再重启）无 dispose 窗口，只能手动
-//    删 skills 目录——文档如实写明，不假称全清。
+// 6. 卸载清场（v0.1.14 拍板 → 第 11 份外部实测修正，v0.1.15）：cordis 确会把 apply 返回的函数
+//    收集为 fiber 析构（@deepseek-ai/cordis lib：`typeof effect === "function" → runner.collect(effect)`），
+//    但 DSH 0.3.0-rc.3 实测：市场「停用/卸载」两条路径（set_plugin enabled=false / remove_bundle）
+//    都不触发它——三处残骸原封不动，fiber 行消失≠析构跑过。宣称撤回，改为用户可跑的一条指令：
+//    `docwk.py sweep [--yes]`（材料化副本自带，卸载后仍在盘上，恰好跑得动）。本包的 apply 仍返回
+//    析构保持前向兼容——宿主将来真接这条链即自动生效，两种宿主下行为都诚实：README 只写用户能动的那条。
+//    护栏三条（与 sweep 同一原则）：①dest 必须带本插件内容戳才删（无戳/戳不认主＝用户的东西，不动）；
+//    ②pip --user 装进解释器的库不删（共享资源），README 指路 pip uninstall；
+//    ③不经宿主的路径（手删 node_modules、离线改 profile）本就没有任何回调窗口，手动删三处即可。
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, sep } from 'node:path'
@@ -100,6 +101,10 @@ function materialize(dest) {
     if (existsSync(stampPath)) {
       let st = null
       try { st = JSON.parse(readFileSync(stampPath, 'utf8')) } catch { st = null }
+      // 第 11 份外部评测附带发现（P3）：旧判据只比 srcHash 不校验归属——带他人戳的目录会在
+      // apply 阶段被静默改写接管，卸载再整体删走，uninstallSweep 的「戳不认主，保留」反而不可达。
+      // 归属不符一律按撞名处理（与无戳同一路径），交用户处置。
+      if (st && st.plugin && st.plugin !== PKG.name) return { action: 'conflict', srcHash }
       if (st && st.srcHash === srcHash) return { action: 'already', srcHash }
     } else {
       return { action: 'conflict', srcHash }
@@ -127,7 +132,8 @@ function dshHome() {
   return join(homedir(), '.dsh')
 }
 
-// 卸载析构的实体：只认「本插件盖过章」的目录（设计要点 6）。
+// 卸载析构的实体：只认「本插件盖过章」的目录（设计要点 6）。DSH 0.3.0-rc.3 下宿主不会调用
+// 本函数（第 11 份实测）——保留它服务前向兼容，当下的清场正路是 payload 里的 docwk.py sweep。
 function uninstallSweep(dest, hbPath, logger) {
   const say = (m) => { if (logger && logger.info) logger.info('doc-work-plugin 卸载清理:', m) }
   const stampPath = join(dest, STAMP)
@@ -179,6 +185,8 @@ export function apply(ctx, config = {}) {
   if (result.action === 'error' && ctx && ctx.logger && ctx.logger.warn) {
     ctx.logger.warn('doc-work-plugin: 材料化失败:', result.error)
   }
-  // 返回函数＝cordis fiber 析构（设计要点 6）：停用/卸载时随 dispose 触发，全量清场。
+  // 返回函数＝cordis fiber 析构（设计要点 6）：机制在 cordis 层属实，但 DSH 0.3.0-rc.3 的停用/
+  // 卸载链实测不触发——当下卸载的清场正路是材料化副本自带 docwk.py sweep（README「卸载」节）。
+  // 此注册保留：宿主接通该链的那天自动生效，无需改版。
   return () => uninstallSweep(dest, hbPath, ctx && ctx.logger)
 }
