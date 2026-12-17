@@ -126,6 +126,7 @@
   - [ ] npm 细粒度令牌由用户在网页侧撤销（0.1.15 发布所用那枚；曾明文进会话）
   - [ ] 市场文案 PR：两处「26 格」→33 格、旧「自动清场」宣称撤回（MARKET-COPY 已改，目录条目未生效）
   - [ ] 纯 WPS 机跑 `docwk.py doctor`，看 `OFFICE`／`WORD_COM` 是否报 `ok wps`（§9 遗留）
+- 自用副本本机实测收口（2026-12-17 晚，用户令「实测自用整套是否适配本机；不用 WPS，适配可不搞」）：**盘上取证＝用户担心的「跟发布同步过」未发生**——12-16 回滚是干净的，名册 21 格零 WPS 格、脚本树无 `office_suite.ps1`／`wps_convert_com.ps1`、文档面仅 environment.md 一句 WPS ProgID 鉴别提示＋pitfalls 一处拿 WPS 预览当第三方例子的行文，均非适配代码，无需剥离。三门实测：`doctor` 六行齐（TREE=plain｜STAMP=none｜格=21，WORD/EXCEL/PPT COM ok 16.0、KIT ok、SOFFICE missing＝本机未装 LibreOffice 属已知降级、PYLIBS 上溯命中 `工具\doc-pylibs`、PS7 子脚本 Bypass 自带）；`lint --private` FAIL 0／WARN 0（ps1 6/6 带 BOM、零 .pyc）；`selftest` FAIL 0；`regress --full --private --strict` **21/21 绿 0 跳过**（含 `local-thesis-e2e` 真实论文四连与 `entry-interpreter` 裸解释器 24s）。结论：**自用这一套与本机完全适配，且本就是无 WPS 的纯净 0.1.10 线**——「不用 WPS 就不搞适配」这条对自用侧天然成立，无行动项。
 - 重开判据：新报告先按 §5 停手线分类，判「值得重开」才把整仓复制回 `_开发中` 动码——归档目录内禁改。
 
 ---
