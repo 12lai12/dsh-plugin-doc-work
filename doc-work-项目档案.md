@@ -111,7 +111,7 @@
 - [x] **N5**（12-15 已改两处措辞，行为不动）：`SKILL.md:24` 与 `references/environment.md:8` 两句改口径（写成"设了它，重解只会走向它"），行为不动。
 - [x] **N4**（12-15 已并入 `used`；**不写 pitfalls**——§禁区明令「记一条坑代替修一次 bug」禁止，修完不留文字）：`collect_spec.py` 把代码段号并入 `used`（一处改动），pitfalls 记一行"代码段带显式字号是 `outline_missing` 的主要误伤面"。
 - [x] **附带两条本机踩到的**（12-15 已修：`_venv_python` 复用前验 `pyvenv.cfg`＋真起一次，落点改系统临时目录按技能目录取键）：`_venv_python` 补 venv 可用性校验（不只看 exe 存在，治 `rc=106 No pyvenv.cfg file`）；裸 venv 落点从 `SKILL_DIR/_tmp` 改到 `DOC_WORK_TMP`／系统临时目录，避免插件整目录替换时把在用的 venv 拆掉。
-- [ ] **别漏已在别处记过的一条**：Word COM 起进程本机实测挂 2166.8 秒才返回，`_has_word_com` 只等 90 秒即判缺能力，名册因此把 `thesis-e2e` 报成「缺能力 word」的假 SKIP——修法＝把探测超时与探测失败在文案/退码上分开。详见 `PUBLISH-DELIVERY.md` 的 0.1.8 段与 `文档\写入闸所管\环境说明.md` 那条铁证。
+- [x] **别漏已在别处记过的一条**：Word COM 起进程本机实测挂 2166.8 秒才返回，`_has_word_com` 只等 90 秒即判缺能力，名册因此把 `thesis-e2e` 报成「缺能力 word」的假 SKIP——修法＝把探测超时与探测失败在文案/退码上分开。详见 `PUBLISH-DELIVERY.md` 的 0.1.8 段与 `文档\写入闸所管\环境说明.md` 那条铁证。**（已修 2026-12-17：仅落自用线 `docwk.py` 三态探测，发布线 0.1.15 归档不回灌——见 §12 增强条）**
 - [x] **不做**（已按此执行）：报告建议新增的 `entry-exitcode`／`entry-nested` 两格（N1/N2 的退码断言并入第一条的复算步骤即可）。
 - [x] 已发版并端到端验讫：tag `v0.1.8`→`4e62f56` 已推并 `ls-remote` 直验；payload 67／910,777B 全等；包 541,082B publish rc=0（publishTime 11:28:05Z）。线上复查 **`latest=0.1.8`**、版本行 `shasum=061b19d4f1fd…`＝本地 tarball sha1 **全等**、**tarball HEAD 200**（发布后约 5 分钟放开，与 0.1.6／0.1.7 同型滞后）。
 
@@ -127,6 +127,10 @@
   - [ ] 市场文案 PR：两处「26 格」→33 格、旧「自动清场」宣称撤回（MARKET-COPY 已改，目录条目未生效）
   - [ ] 纯 WPS 机跑 `docwk.py doctor`，看 `OFFICE`／`WORD_COM` 是否报 `ok wps`（§9 遗留）
 - 自用副本本机实测收口（2026-12-17 晚，用户令「实测自用整套是否适配本机；不用 WPS，适配可不搞」）：**盘上取证＝用户担心的「跟发布同步过」未发生**——12-16 回滚是干净的，名册 21 格零 WPS 格、脚本树无 `office_suite.ps1`／`wps_convert_com.ps1`、文档面仅 environment.md 一句 WPS ProgID 鉴别提示＋pitfalls 一处拿 WPS 预览当第三方例子的行文，均非适配代码，无需剥离。三门实测：`doctor` 六行齐（TREE=plain｜STAMP=none｜格=21，WORD/EXCEL/PPT COM ok 16.0、KIT ok、SOFFICE missing＝本机未装 LibreOffice 属已知降级、PYLIBS 上溯命中 `工具\doc-pylibs`、PS7 子脚本 Bypass 自带）；`lint --private` FAIL 0／WARN 0（ps1 6/6 带 BOM、零 .pyc）；`selftest` FAIL 0；`regress --full --private --strict` **21/21 绿 0 跳过**（含 `local-thesis-e2e` 真实论文四连与 `entry-interpreter` 裸解释器 24s）。结论：**自用这一套与本机完全适配，且本就是无 WPS 的纯净 0.1.10 线**——「不用 WPS 就不搞适配」这条对自用侧天然成立，无行动项。
+- 自用线增强（2026-12-17 深夜，用户令「专配本机」）：
+  - **COM 探测三态**：`docwk.py` `_com_state` 把 ok／no／slow 分家——超时或没拿到判词一律 `slow`，doctor 单行、名册 SKIP 文案改「探测未定（连续超时≠没装）」，`thesis-e2e` 类假「缺能力 word」SKIP 从根上不再出现；顺带修 `_cap_retry` 别名作废漏洞（旧码 `word_com` 重试不作废 `word` 缓存，三次机会空转），新增 `_CAP_ALIAS`。
+  - **字体缺席出声**：`collect_spec._font_check` 把 `w:rFonts` 四格＋主题直配三格比对注册表（本机显示名走 SimHei/FangSong 英文写法，对照表中英双建），`check` 多一行 `WARN 字体缺席(本机)｜FONTS_MISSING=…`——不判红不改退码，SCANNED 行尾追加 `字体缺席=`。真论文首咬：`Courier` 本机确实没有；黑体/仿宋/宋体/楷体四族实测都在（环境说明缺的是 GB2312 变体，非这四族）。
+  - lint 判据 5b 同步收紧：子命令只扫 `ROUTES` 块，探测表字典键不再误咬。门数据：`lint --private` 0/0、`selftest` FAIL 0、`regress --full --private --strict` **21/21 绿 0 跳过**（补丁中途两红＝改码逗号笔误，修后复跑全绿，非判据问题）。**发布线（已归档 0.1.15）不回灌**——自用线自此＝0.1.10 线＋本两条增强，分叉有意为之。
 - 重开判据：新报告先按 §5 停手线分类，判「值得重开」才把整仓复制回 `_开发中` 动码——归档目录内禁改。
 
 ---
