@@ -1,9 +1,14 @@
-# 发布交付说明（dsh-plugin-doc-work 0.1.0）
+# dsh-plugin-doc-work 项目档案（发布线唯一账本）
+
+> 2026-12-26 建档：本文件由 `PUBLISH-DELIVERY.md`（12-14 起逐版发布账）git mv 改名而来，同批吸收《doc-work-项目档案》§20–22。此后本插件的开发与发布账只写这一份，命名遵 `<插件名>-项目档案.md` 模板。
+> 分工：发布流程与判据见 `plugin-release` 技能，本文不复述命令；机器事实（SSH/443、解释器、凭据存放）见《环境说明》；本机自用线现状见《doc-work-本机口径》（用户冻结令）；技能真源仓退役，冻结于 tag v0.1.16。
+
+## v0.1.0（2026-12-14）——首次 pack 与 npm 卡点
 
 工具不缺、缺的是凭据：本机 `D:\pnpm\bin\pnpm.cmd`（12.3.4）可用并已 pack 出正式 tarball；
 `~/.npmrc` 只有 cache/prefix/registry(=npmmirror) 三行，**无任何 _authToken**——publish 卡在 token，等用户给结果。
 
-## 正式产物（以 pnpm pack 为准）
+### 正式产物（以 pnpm pack 为准）
 
 - `dsh-plugin-doc-work-0.1.0.tgz`：**146,166 B**，60 项，无 __pycache__；`.github` 在包内（payload 随 git 树）、材料化落点剔除——均为预期行为
 - 早前 bsdtar 预打的 144,031B 版本已删除，避免双版本混淆
@@ -11,27 +16,9 @@
 - 一致性判据（复核走这条链，别拿裸字节去比对象库）：逐个比 `git rev-parse v0.1.3:<path>` 与 `git hash-object <payload 文件>`，实测 **52/52 全等**。
   口径：payload 复制自工作树，与**检出结果**逐字节一致；`.gitattributes` 的 `* text=auto eol=lf` 使 git 对象库存 LF，而本机检出时 `scripts/regress_manifest.json` 仍为 CRLF（检出 6,244 B / 对象 5,963 B，差 281 个 CR，内容逐字符相同）。这是既有归一化规则，不是包被改过——用裸 `Get-FileHash` 直接比对象库会在这一个文件上出假红（本任务两轮各栽过一次）。
 - engines.dsh = >=0.2.0-rc.1；无 @deepseek-ai/dsh* 精确 peer（装载器判据只看 engines.dsh/宽 peer，跨版本安全）
+### 发布通道备忘（通用配方已并入 plugin-release 技能，此处不再抄命令）
 
-## 发布命令（拿到 token 后，本机即可执行）
-
-```powershell
-# 凭据：~/.npmrc 增一行 //registry.npmjs.org/:_authToken=<npmjs token>（发布目标 npmjs，不是 npmmirror）
-Set-Location <本包目录>
-& 'D:\pnpm\bin\pnpm.cmd' publish --registry https://registry.npmjs.org --no-git-checks
-```
-
-发布后 npmmirror 核验（国内市场经 npmmirror 拉包，新包同步滞后；症状＝市场报「版本被弃用或从未发布」）：
-
-```powershell
-Invoke-RestMethod https://registry.npmmirror.com/dsh-plugin-doc-work                                # 404/缺版 → 触发同步
-Invoke-RestMethod -Method Put https://registry.npmmirror.com/-/package/dsh-plugin-doc-work/syncs
-# 注意端点形态：/-/package/<pkg>/syncs，不是 /<pkg>/sync
-# 重跑 GET，versions 出现 0.1.0 后到市场重试安装
-```
-
-## 市场收录
-
-dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录，包已带 dsh / dsh-plugin / dsh-skill / doc-work / office 等 keywords；发布后目录未现则向 dsh-market 仓库提 issue 请求收录。Discover 长描述取 MARKET-COPY.md（pdf-render 属 B 段、退码 3/4 分列、大轮子网络未验保持原样）。
+- npm 发布、npmmirror 同步端点与市场收录判据照技能执行。当时实况两条留档：目录按 npm 关键词自动收录；Discover 长描述取 MARKET-COPY.md。
 
 ## 本机验收清单（已完成）
 
@@ -224,6 +211,24 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
 ## v0.1.16（2026-12-26）——探测跨进程缓存「装完即用、之后零探测」
 
 - 触发：两仓 12-25 自盘删除后由用户拍板重开，0.1.15 经 npmjs 官方源恢复；同日用户重装 WPS（12.1.0.30321），发布线首次双套件真机验收。开发详账见工作区《doc-work-项目档案》§20。
+
+### 开发账（自《doc-work-项目档案》§20 迁入）
+
+- **动因**：用户实测发布线「每任务全量双通道探测，光检查就吃 1M 级上下文、太慢太重」；前一晚人肉维护的本机口径档正是「环境指纹缓存」的手工版——本把它产品化进发布线。用户同日重装 WPS（12.1.0.30321），发布线首次具备双侧真机验收条件。
+- **改动面**（只动 payload 探测层与默认路径，25 子命令与判据不动）：`docwk.py` 新增 `channel` 子命令（一行通道结论，`--json` 机读）；探测结果落盘 `~/.cache/doc-work/env.json`（与 sweep 同根＝卸载即清），环境指纹纯进程 winreg（9 ProgID CLSID／Word.CurVer／C2R 版本／App Paths＋kwpsconvert 在否／解释器身份），正结果 TTL 14 天、负结果 600 秒；`DOC_WORK_CACHE` 指目录或 `=off`；`--refresh` 强制重探；`_cap_retry` 对盘缓存假阴性首次重试作废重探一次；`doctor` 加 `CACHE` 行。SKILL 前置检查 doctor→channel、脚本索引登记；references/environment.md 加缓存契约条；名册 33→35（full `channel-roundtrip`、quick `cache-selftest`）。
+- **门数据（净环境终版）**：`lint` FAIL 0／WARN 0；`selftest` FAIL 0（含缓存 8 条合成判据）；`regress --full` **35/35 绿 0 红 0 跳**——7 个 `wps-*` 格项目史上首次真机跑通（本机装 WPS 后），`channel-roundtrip` 隔离目录三态通过。
+- **实测数据**：channel 真探 28.1s → 缓存命中 0.168s；本机 WPS 在 `D:\WPS Office\12.1.0.30321\office6`（非系统盘自定义目录，App Paths 探针命中、免 26 盘 glob 兜底）；K 前缀 ProgID 注册只在 HKCU，与 WPS-COM 已证实差异表逐条吻合。
+- **本次自咬三处（教训入账）**：① `apply_patch` 的上下文模糊匹配会按补丁文本改写现场缩进——selftest 插入块整体错 4 格、两行原上下文被洗坏，靠进程内脚本整段修复（教训：往带缩进的 Python 块里插代码，hunk 上下文必须逐字符核对，或改用 edit 锚点法）；② `python -m py_compile` 在技能 scripts 树长 `__pycache__` 被 lint 字节码卫生判红——§15 同款坑换了个入口再咬一次；③ 名册追加格时把旧末格的 close 当上下文又补了一行带逗号 close，重复闭合 JSON 断（改前格数对账、改后 `ConvertFrom-Json` 复验，两步都省不得）。
+- **假红归因留案**：首轮 full `entry-interpreter` 红——执行环境带着 `DOC_WORK_LIBS`（docwk.py:143 以该变量为「跳过解释器重解」信号，本格要的恰是裸解释器走重解）；清 env 单格复跑 25s 绿。与 §15「先清全套再复验」同根，属跑法错误非代码回归。
+- **边界决策（未动码）**：封装层 apply 期是否加一次性预热探测——index.js 设计要点 5 白纸黑字「别再随手把自动自检加回 apply」（历史动因：分钟级试探阻塞宿主启动＋detached 场景限制）；缓存化后首次成本已降到 28s 级且不阻塞，fire-and-forget 预热技术上可行，但推翻既有拍板需用户定夺，本次不擅动。
+- **待办**：① 发版工具层缺口（当日已随两仓 clone 补齐，见发布账）——npm 恢复件无 git 历史/无 prepack 哨兵，发版前从 GitHub `12lai12/dsh-plugin-doc-work` 浅克隆补齐（花名册重开节已记）；② 本机口径档「WPS 侧无／WPSCLI=missing」两条已过时——遵用户「本机自用线不动」指令，仅在此记事实，待用户发话再改档。
+
+### 落位与收尾补充（自 §21 迁入，通道/凭据两条与发布账重复，已并）
+
+- 两仓整树（带 `.git`）落位 `我开发的插件\_开发中\doc-work\` 与 `\dsh-plugin-doc-work\`，§20 待办①发版工具层缺口清零；封装仓内旧档案副本随 release 提交移出版库（真值只留本文件）。
+- 《插件发布手册》本档发布时已不在受管目录（用户 12-26 重组：通用流程移 `_dsh\skills\plugin-release\`，末次备份 `_dsh\备份\插件发布手册.md-20261226-185830.md`）；双仓细节按备份 §7＋skill 执行，无卡点。
+- 本机装载链不适用：该线从未走插件安装（profile 无登记，自用副本住 customSkillDirs 线），无重启验收项。
+
 - 真源＝doc-work **v0.1.16（a4aa383）**：门数据 lint 0/0、selftest FAIL 0（含缓存 8 条合成判据）、`regress --full` **35/35 绿 0 红 0 跳**（7 个 wps-* 格史上首跑全绿）。
 - 封装 **b4978cd**：payload＝`git archive v0.1.16` 去 tools/，**76/76 逐 blob hash-object 对账全等**，本版无包壳增补；三口径 76/1,120,141、npm 75/1,120,007、装机 72/1,118,088；`check-version.mjs` 哨兵 PASS。另按 §18 档案迁址决定把仓内旧 `doc-work-项目档案.md` 移出版库（真值住工作区）。
 - tarball：`dsh-plugin-doc-work-0.1.16.tgz` **652,792 B**、sha1 `06b6df8eefe513a3bb81910a6ef56b50de4e0d63`；解包 80 项＝79＋根 LICENSE（1f32458 入仓后 npm 自动随包）；本机痕迹（工号/盘符路径）命中 0、违禁文件 0。留档 `下载\`。
@@ -232,8 +237,10 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
 - npmmirror：PUT syncs 受理（state=waiting）→95 秒复核 latest=0.1.16、shasum 追平 MATCH=True。国内侧（DSH 默认镜像）可装。
 - dsh-market：条目 zh/en 各加「装完即用、之后零探测」句（465→560 字符），Contents API 提交 fork main（9d30232e）→ **PR #26839** 待人工合并＋日探切源。踩坑记录：跨仓 PR 的 head 必须写 `12lai12:main`，裸 `main` 会被判成上游自身分支报 422「No commits between main and main」。
 - 鉴权收口：临时 userconfig 与 cache 发布后即删并核验不存在；工作区内 gh/npm 令牌文件随 rel\ 临时目录清除。**两令牌曾明文进会话，用户侧应轮换或撤销。**
-## 单仓改线记录（2026-12-26，v0.1.17 起生效）
+## 单仓改线（2026-12-26 用户拍板，即日生效，v0.1.17 起执行）
 
-- 用户拍板：dsh-plugin-doc-work 是自始至终唯一的产品，双仓 payload 对账废止。开发直接落本仓 `payload\doc-work\`；发布＝三门（lint/selftest/regress）→ pack（哨兵本地断言）→ 推本仓 → npm → 镜像；真源仓冻结于 tag v0.1.16（GitHub 存档，本地克隆 12-26 已删）。细账见《doc-work-项目档案》§22。
-- v0.1.17 bump 时待办：删 `package.json` 的 `docWork.*` 双仓字段；`check-version.mjs` 简化为单仓断言（包版本＝CHANGELOG 首版，三口径计数降级为提示输出）。
-
+- **用户原话定调**：dsh-plugin-doc-work 是自始至终唯一的产品；技能真源仓早已主动退役，双仓对账属外部评测驱动的过度工程，此后不再执行。
+- **新纪律**：开发直接落 `_开发中\dsh-plugin-doc-work\payload\doc-work\`；发布＝三门（lint/selftest/regress）→ pack（哨兵全本地）→ 推插件仓 → npm → 镜像；真源仓冻结于 tag v0.1.16（a4aa383），仅作 GitHub 档案与 tools/ 取用处——其本地克隆 `_开发中\doc-work\` 已按用户指令于 12-26 删除（删前核验与远端全等、零独有提交），盘上唯一内容源＝插件仓 payload；**不 push 不打 tag，任何会话不得以旧评测判据恢复双仓对账**。插件仓已随单仓改线本地提交 `a65f575`（docs，未推送，随 v0.1.17 一并推）。
+- 漂移消除：§16 类环境漂移就此清零——盘上只剩一份发布内容（插件仓 payload\doc-work\）。本档案（含改名提交）连同 `a65f575` 随 v0.1.17 一并推送，不为其单独推送。
+- 教训入册：外部评测的建议是输入不是需求；结构决策与用户本意冲突时，以用户本意为准，执行者有义务当场把漂移摆出来问，而不是照记录继续加固。
+- v0.1.17 bump 待办：删 `package.json` 的 `docWork.*` 双仓字段；`check-version.mjs` 简化为单仓断言（包版本＝CHANGELOG 首版，三口径计数降级为提示）。
