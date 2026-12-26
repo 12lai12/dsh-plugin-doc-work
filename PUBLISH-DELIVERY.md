@@ -232,3 +232,8 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
 - npmmirror：PUT syncs 受理（state=waiting）→95 秒复核 latest=0.1.16、shasum 追平 MATCH=True。国内侧（DSH 默认镜像）可装。
 - dsh-market：条目 zh/en 各加「装完即用、之后零探测」句（465→560 字符），Contents API 提交 fork main（9d30232e）→ **PR #26839** 待人工合并＋日探切源。踩坑记录：跨仓 PR 的 head 必须写 `12lai12:main`，裸 `main` 会被判成上游自身分支报 422「No commits between main and main」。
 - 鉴权收口：临时 userconfig 与 cache 发布后即删并核验不存在；工作区内 gh/npm 令牌文件随 rel\ 临时目录清除。**两令牌曾明文进会话，用户侧应轮换或撤销。**
+## 单仓改线记录（2026-12-26，v0.1.17 起生效）
+
+- 用户拍板：dsh-plugin-doc-work 是自始至终唯一的产品，双仓 payload 对账废止。开发直接落本仓 `payload\doc-work\`；发布＝三门（lint/selftest/regress）→ pack（哨兵本地断言）→ 推本仓 → npm → 镜像；真源仓冻结于 tag v0.1.16（GitHub 存档，本地克隆 12-26 已删）。细账见《doc-work-项目档案》§22。
+- v0.1.17 bump 时待办：删 `package.json` 的 `docWork.*` 双仓字段；`check-version.mjs` 简化为单仓断言（包版本＝CHANGELOG 首版，三口径计数降级为提示输出）。
+
