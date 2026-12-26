@@ -2,13 +2,32 @@
 
 遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本。
 
-## v0.1.15 - 2026-12-17
+## v0.1.16 - 2026-12-26
 
-包壳版：payload ＝ 上游 v0.1.14（commit b20b927）去掉维护件 `tools/`，逐字节一致（76 文件，含随包名册样本；
-本包壳节为 payload 唯一增补）。上游该版收第 10 份外部评测 F1–F6 六条行为级修复、第 9 份 D3 补修（物化码核对
-确认上轮未修）与第 11 份评测的 `docwk.py sweep` 显式清场（宿主停用/卸载链不回调插件析构）；名册 30→33 格、样本 +5。
-修复细节见上游 CHANGELOG v0.1.14 节，改前后门数据与假红归因记封装仓 `PUBLISH-DELIVERY.md`，此处不重复。
+「装完即用、之后零探测」收口版：通道探测结果跨进程缓存。v0.1.15 及以前每次调用都重起 PowerShell
+把 9 个 ProgID 真激活一遍（双套件机器实测 18–28s/次，且探测报告逐字进会话上下文——用户实测
+「光检查哪些通道能用就吃掉 1M 级上下文」）。本版本 25 个子命令与判据不动，只改探测层与默认路径。
 
+### 新增
+
+- **`docwk.py channel`**：一行通道结论 `CHANNEL word=… excel=… ppt=… wpscli=… src=cache|probe|off fp=…`
+  （`--json` 机读）。SKILL「开工 30 秒」的前置检查从 doctor 换成它；全量报告留给失败排查。
+- **探测缓存落盘** `~/.cache/doc-work/env.json`（与 sweep 清场目标同根＝卸载即清、重装首跑自动重探）：
+  环境指纹取纯进程 winreg 信号——9 个 ProgID 的 CLSID、Word.CurVer、C2R 上报版本、App Paths 三件套
+  与 kwpsconvert.exe 在否、解释器与 os 身份。正结果 TTL 14 天、负结果 600 秒（沙箱瞬断 RPC／偶发 80080005
+  属时效状态，不该锁半个月）；WPS 静默更新写断注册链时 CLSID 指纹当场变化自动作废。
+  `DOC_WORK_CACHE` 指目录（测试隔离）或 `=off` 关盘层；`--refresh` 强制重探。读不到/毒文件/写不进一律
+  当 miss 处理不抛——缓存是加速器不是依赖。
+- `doctor` 新增 `CACHE` 行报 src/fp/age/文件路径；`doctor` 与 `channel` 均吃 `--refresh` 强制重探。
+- 名册 33→35 格：full 档 `channel-roundtrip`（隔离缓存目录走真探落盘→命中→doctor 同根三态）、
+  quick 档 `cache-selftest`（selftest 内 8 条合成判据被删空即红）。
+
+### 变更
+
+- `_cap_retry` 的 COM 假阴性自愈：能力判否若来自盘缓存，首次重试作废缓存真探一次，之后不再反复。
+- `channel` 进解释器重解豁免名单（与 doctor 同理：如实报本机现值，不需核心库）。
+- 实测数据：探测 28.1s → 缓存命中 0.168s；双通道真机（Office 16.0 ＋ WPS 12.1.0.30321）
+  `regress --full` 35/35 绿 0 红 0 跳，7 个 `wps-*` 格首次全量真跑。
 ## v0.1.14 - 2026-12-17
 
 第 10 份外部评测（v0.1.14 包使用报告，附 128 文件原始证据包）F1–F6 收口版：六条行为级修复；

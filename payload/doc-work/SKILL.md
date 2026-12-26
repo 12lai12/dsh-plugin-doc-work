@@ -17,7 +17,7 @@ description: 任务涉及 Word/PPT/Excel/PDF 文件（.docx/.pptx/.xlsx/.pdf 等
 
 ## 1. 开工 30 秒：资源路由（强制）
 
-**前置检查（第一次用先跑）**：`python scripts/docwk.py doctor` —— 打印本机可用通道（`TREE`/`STAMP`/`MANIFEST` 自证入口身份 · `SHELL`（本轮起的壳与无旁路执行策略）· `WORD_COM` / `EXCEL_COM` / `PPT_COM` / `OFFICE`（微软侧与 WPS 侧逐 ProgID 真起一次）/ `WPSCLI` / `KIT` / `SOFFICE` / `PYLIBS`（逐库实测 docx/pptx/openpyxl/pypdf/pymupdf 在不在，缺哪库直接点名并给连带后果）/ `PDFLIBS` / 建议通道），据此决定这轮走哪套 Office COM（微软或 WPS）还是降级通道，不必再猜环境；`PDFLIBS=none` 时 `docwk.py setup` 一键补齐（解释器优先用宿主捆绑——除 pymupdf 外核心库皆自带）。 **Office COM 一侧是双套件**：本机装了 Microsoft Office 或 WPS 任一就算有 COM 通道，纯 WPS 机器**不许判成「没装 Office、只能降级」**（两侧不等价：ProgID／进程名／静默方式／僵尸判据四处差异，判族只认 CLSID 全长）；命中的哪侧由 `CHANNEL=word`／`CHANNEL=wps` 报出，`wps` 也是真值通道之一、但按 WPS 口径，交付说明要写明「页码/版式取自 WPS，与 Word 可能有分页差」——细则见 references/environment.md「Office COM：微软 Office 与 WPS」。
+**前置检查（装完或环境改动后先跑）**：`python scripts/docwk.py channel` —— 一行通道结论（`CHANNEL word=/excel=/ppt=/wpscli=/src=cache|probe|off fp=…`；探测结果随环境指纹落盘 `~/.cache/doc-work/env.json`，之后调用毫秒读缓存、零子进程，WPS 静默更新写断注册链会改变指纹自动重探；`--refresh` 强制重探，`DOC_WORK_CACHE=off` 关盘层）。命令失败要逐库看明细、或装完首次体检才跑全量报告 `docwk.py doctor`（同根缓存，命中不再起探测子进程），打印本机可用通道（`TREE`/`STAMP`/`MANIFEST` 自证入口身份 · `SHELL`（本轮起的壳与无旁路执行策略）· `WORD_COM` / `EXCEL_COM` / `PPT_COM` / `OFFICE`（微软侧与 WPS 侧逐 ProgID 真起一次）/ `WPSCLI` / `KIT` / `SOFFICE` / `PYLIBS`（逐库实测 docx/pptx/openpyxl/pypdf/pymupdf 在不在，缺哪库直接点名并给连带后果）/ `PDFLIBS` / 建议通道），据此决定这轮走哪套 Office COM（微软或 WPS）还是降级通道，不必再猜环境，也不该每个任务重跑探测；`PDFLIBS=none` 时 `docwk.py setup` 一键补齐（解释器优先用宿主捆绑——除 pymupdf 外核心库皆自带）。 **Office COM 一侧是双套件**：本机装了 Microsoft Office 或 WPS 任一就算有 COM 通道，纯 WPS 机器**不许判成「没装 Office、只能降级」**（两侧不等价：ProgID／进程名／静默方式／僵尸判据四处差异，判族只认 CLSID 全长）；命中的哪侧由 `CHANNEL=word`／`CHANNEL=wps` 报出，`wps` 也是真值通道之一、但按 WPS 口径，交付说明要写明「页码/版式取自 WPS，与 Word 可能有分页差」——细则见 references/environment.md「Office COM：微软 Office 与 WPS」。
 
 表里给了脚本的，**只准调用，禁止现写等价脚本**。本表不记个案数值（某份稿子的页码/线宽/体积一律进任务档案）。
 
@@ -113,7 +113,7 @@ description: 任务涉及 Word/PPT/Excel/PDF 文件（.docx/.pptx/.xlsx/.pdf 等
 
 | 脚本 | 用途 | 失败判据 |
 |---|---|---|
-| **docwk.py** | **总入口**：doctor / quick / spec / check / render / wps-convert / normalize / fill / toc-* / pdf / pdf-render / pdf2docx / ocr / pptx-* / xlsx-* / images / selftest / lint / regress / setup（一键补依赖，转调 setup_pdf.ps1＋setup_probe.py：先探现成库缺才装，默认扩展六库、--core 补核心六包）/ sweep（卸载清场，只删戳认主目录） | 子命令退出码（1 断言红、3 无图或缺库、4 COM 不可用、5 扫描件超范围〔quick〕；setup 三镜像皆败退 1） |
+| **docwk.py** | **总入口**：channel（一行通道结论，读盘缓存）/ doctor / quick / spec / check / render / wps-convert / normalize / fill / toc-* / pdf / pdf-render / pdf2docx / ocr / pptx-* / xlsx-* / images / selftest / lint / regress / setup（一键补依赖，转调 setup_pdf.ps1＋setup_probe.py：先探现成库缺才装，默认扩展六库、--core 补核心六包）/ sweep（卸载清场，只删戳认主目录） | 子命令退出码（1 断言红、3 无图或缺库、4 COM 不可用、5 扫描件超范围〔quick〕；setup 三镜像皆败退 1） |
 | office_suite.ps1 ＋ wps_convert_com.ps1 | Office 套件适配层：把微软 Office 与 WPS（KWPS/KET/KWPP）在 ProgID／进程名／静默方式／僵尸判据四处的差异判一次给调用方（`Resolve-OfficeTarget`/`New-OfficeApp`/`Stop-OfficeGhost`，word_pagepng / word_measure / xlsx_recalc / pptx_measure 都点它；归属只按 CLSID 全长、可用性以真起一次为准）；`wps_convert_com.ps1` 用 COM 另存 WPS 自有格式（入口 `wps-convert`） | 无可用 COM 退 4；`WPS_ERR` 行；stderr 打 `SUITE=`/`OFFICE_NEWPID=`/`GHOST_HOLD=`/`GHOST_CLEAN=` |
 | regress_manifest.json ＋ `fixtures/` | 名册：历史翻车样本快照×判据（域×格），`docwk.py regress` 读它跑矩阵；每格可写 `requires.caps` | 红一格退 1；缺能力或缺样本 SKIP 不判红 |
 | fill_docx.py | 按变更包逐段替换（先 `--dry-run`） | 未命中处数、dry-run 改动数 |

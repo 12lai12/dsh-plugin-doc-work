@@ -1412,6 +1412,49 @@
      ]
     }
    ]
+  },
+  {
+   "id": "channel-roundtrip",
+   "tier": "full",
+   "origin": "0.1.16：用户实测每任务双通道探测吃上下文与时间（基线单跑 18s/28s 级）；缓存化后命中必须零子进程",
+   "desc": "channel 在隔离缓存目录走三态：真探落盘 → 二跑命中 → doctor 同根复用",
+   "steps": [
+    {
+     "cmd": ["channel", "--refresh"],
+     "env": {"DOC_WORK_CACHE": "{TMP}"},
+     "exit": 0,
+     "contains": ["CHANNEL word=", " src=probe", " fp="],
+     "not": ["Traceback"]
+    },
+    {
+     "cmd": ["channel"],
+     "env": {"DOC_WORK_CACHE": "{TMP}"},
+     "exit": 0,
+     "contains": [" src=cache", " age="],
+     "not": ["Traceback"]
+    },
+    {
+     "cmd": ["doctor"],
+     "env": {"DOC_WORK_CACHE": "{TMP}"},
+     "exit": 0,
+     "contains": ["CACHE    = src=cache"],
+     "not": ["Traceback"]
+    }
+   ]
+  },
+  {
+   "id": "cache-selftest",
+   "tier": "quick",
+   "origin": "0.1.16 缓存判据合成格：防 selftest 里的 8 条合成断言被无声删空",
+   "desc": "selftest 输出含指纹/漂移/过期/毒文件/off 点名行",
+   "steps": [
+    {
+     "cmd": "selftest",
+     "exit": 0,
+     "contains": ["指纹同进程两次相同", "毒文件判 miss=poison", "off 模式判 miss=off", "SELFTEST FAIL 0"],
+     "not": ["Traceback"]
+    }
+   ]
   }
  ]
 }

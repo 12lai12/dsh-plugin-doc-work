@@ -39,6 +39,8 @@ r"""docwk —— doc-work 的总入口（一个命令代替一串命令）。
   quick IN.pdf OUT.docx | quick IN.docx              轻档一键：判型→转换/探型→3 行收口（重任务禁用，见 §0 两档）
   setup [--core|--pdf]                 一键补依赖：--core 装核心档六包（含 pymupdf）；默认装 PDF 扩展档
   sweep [--home D] [--cache D] [--yes]  卸载清场：dry-run 列三处残留，--yes 删戳认主的（宿主不会自动清）
+  channel [--refresh] [--json]           一行通道结论（word/excel/ppt/wpscli/src）——默认路径跑它；命中 ~/.cache/doc-work/env.json 时毫秒返回
+  doctor [--refresh]                     全量体检报告——失败排查时才跑（0.1.16 起命中缓存不再起子进程）
 
 退出码：0 通过；1 断言失败；2 用法/输入错；3 渲染不出图；4 Word/COM 不可用（已尝试降级）；5 扫描件超范围（quick 判型）
 """
@@ -137,13 +139,13 @@ def _has_core(exe):
 def _ensure_interpreter():
     r"""直跑 docwk.py 时本解释器缺核心库 → 按候选序找一个齐库的重跑一次（外部评测 P1-4）。
     找不到就原样跑，让命令自己报缺库——绝不悄悄换解释器还不吭声。
-    doctor / setup 不参与重解：前者要如实报「这台机器现在怎样」，后者要在用户点名的解释器上装库。"""
+    doctor / channel / setup 不参与重解：前两者要如实报「这台机器现在怎样」，后者要在用户点名的解释器上装库。"""
     # 标记只服务本进程一次，读到即摘：留在 os.environ 里会被子子孙孙继承（外部评测第五轮 N3——
     # 名册的裸 venv 步骤靠的就是那次重解，标记传下去格子就自红）。
     if os.environ.pop('DOC_WORK_REEXEC', None) or os.environ.get('DOC_WORK_LIBS'):
         return
     sub = sys.argv[1] if len(sys.argv) > 1 else ''
-    if sub in ('', '-h', '--help', 'doctor', 'setup'):
+    if sub in ('', '-h', '--help', 'doctor', 'setup', 'channel'):
         return
     try:
         import importlib.util as _u
@@ -320,6 +322,150 @@ MS_CLSIDS = {'Word.Application': '{000209ff-0000-0000-c000-000000000046}',
              'PowerPoint.Application': '{91493441-5a91-11cf-8700-00aa0060263b}'}
 ZERO_CLSID = '{00000000-0000-0000-0000-000000000000}'
 
+# ── 探测跨进程缓存（0.1.16）──────────────────────────────────────────────
+# 为什么：_CAPS 随进程销毁，每次调用都要起一次 PowerShell 把 9 个 ProgID 真激活一遍
+# （本机双套件实测 18s），而激活结果只随注册表形态与宿主环境变。落盘后「哪条通道能用」
+# 是毫秒级读表；正结果 14 天、负结果 600 秒——假阴性（沙箱瞬断 RPC、偶发 80080005）是
+# 时效性状态不该锁半个月，真激活过的通道则长期有效；WPS 静默更新写断注册链会让 CLSID
+# 指纹当场变化自动作废（已证实差异表 §7 形态）。失效判据全在进程内，零子进程。
+_CACHE_SCHEMA = 'doc-work/env.v1'
+_TTL_POS, _TTL_NEG = 14 * 86400, 600
+_ENV_SRC = ('none', 0, '')          # (cache|probe|off, age秒, fp8) ——channel/doctor 报告用
+
+
+def _cache_root():
+    r"""缓存根：DOC_WORK_CACHE=off 关闭盘层（恢复 0.1.15 行为，名册与 CI 可用）；
+    指目录则用它（名册一格一目录隔离）；缺省 ~/.cache/doc-work——与 sweep 的 cache 目标
+    同根：卸载即清缓存，重装后首跑自动重探，语义自洽。"""
+    v = (os.environ.get('DOC_WORK_CACHE') or '').strip()
+    if not v:
+        return os.path.join(os.path.expanduser('~'), '.cache', 'doc-work')
+    if v.lower() == 'off':
+        return None
+    return os.path.normpath(v.split(os.pathsep)[0])
+
+
+def _cache_file():
+    root = _cache_root()
+    return os.path.join(root, 'env.json') if root else None
+
+
+def _env_fingerprint():
+    r"""环境指纹：纯进程内 winreg 读键＋文件存在性，零子进程。
+    取激活结果的因变量：9 个 ProgID 的 CLSID（写断/换壳都会变）、Word.CurVer、C2R 上报
+    版本、App Paths 三件套与 kwpsconvert.exe 在否、解释器与 os 身份。非 nt 也成串哈希。"""
+    import hashlib
+    parts = {'os': os.name, 'py': (sys.executable or '').lower()}
+    if os.name == 'nt':
+        try:
+            import winreg
+            def rd(h, sub, name=None):
+                try:
+                    with winreg.OpenKey(h, sub) as k:
+                        return str(winreg.QueryValueEx(k, name)[0] or '').lower()
+                except OSError:
+                    return ''
+            cls = {}
+            for p in ('Word.Application', 'Excel.Application', 'PowerPoint.Application',
+                      'KWPS.Application', 'KET.Application', 'KWPP.Application',
+                      'WPS.Application', 'ET.Application', 'WPP.Application'):
+                cls[p] = rd(winreg.HKEY_CLASSES_ROOT, p + '\\CLSID')
+            parts['clsid'] = cls
+            parts['curver'] = rd(winreg.HKEY_CLASSES_ROOT, 'Word.Application\\CurVer')
+            parts['c2r'] = rd(winreg.HKEY_LOCAL_MACHINE,
+                              'SOFTWARE\\Microsoft\\Office\\ClickToRun\\Configuration', 'VersionToReport')
+            ap = {}
+            for exe in ('wps.exe', 'et.exe', 'wpp.exe'):
+                v = (rd(winreg.HKEY_LOCAL_MACHINE, _APPPATH_KEY + '\\' + exe)
+                     or rd(winreg.HKEY_CURRENT_USER, _APPPATH_KEY + '\\' + exe))
+                ap[exe] = (v if not v else (v if os.path.exists(v) else 'gone'))
+            parts['apppaths'] = ap
+            _w = ap.get('wps.exe', '')
+            parts['kwpsconvert'] = bool(_w) and _w != 'gone' and os.path.exists(
+                os.path.join(os.path.dirname(_w), 'kwpsconvert.exe'))
+        except ImportError:
+            parts['winreg'] = 'none'
+    return hashlib.sha256(json.dumps(parts, sort_keys=True).encode('utf-8')).hexdigest()[:16]
+
+
+def _cache_read(fp, now=None):
+    r"""读盘缓存 → (ent|None, 失效原因)。任何损坏形态（缺文件/毒 JSON/异 schema/
+    指纹漂移/超龄）一律降级成 miss＋原因，只多探一次，绝不抛——缓存是加速器不是依赖。"""
+    import time as _t
+    path = _cache_file()
+    if not path:
+        return None, 'off'
+    try:
+        with open(path, encoding='utf-8') as fh:
+            ent = json.load(fh)
+    except FileNotFoundError:
+        return None, 'no-file'
+    except Exception:
+        return None, 'poison'
+    if not isinstance(ent, dict) or ent.get('schema') != _CACHE_SCHEMA:
+        return None, 'schema'
+    if ent.get('fp') != fp:
+        return None, 'fp'
+    office = ent.get('office')
+    if not isinstance(office, dict):
+        return None, 'shape'
+    pos = any((v or {}).get('state') == 'ok' for v in office.values()) or bool(ent.get('wpscli'))
+    age = (now or _t.time()) - float(ent.get('saved_at') or 0)
+    if age < 0 or age > (_TTL_POS if pos else _TTL_NEG):
+        return None, 'expired'
+    ent['age_s'] = int(age)
+    return ent, None
+
+
+def _cache_write(fp, office, wpscli):
+    path = _cache_file()
+    if not path:
+        return
+    import time as _t
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = path + '.tmp'
+        with open(tmp, 'w', encoding='utf-8') as fh:
+            json.dump({'schema': _CACHE_SCHEMA, 'fp': fp, 'saved_at': _t.time(),
+                       'office': office, 'wpscli': wpscli}, fh)
+        os.replace(tmp, path)
+    except OSError:
+        pass     # HOME 只读等写不进的环境退回「每次现探」，不影响主流程
+
+
+def _cache_clear():
+    """作废盘缓存与同进程探测面：doctor/channel 的 --refresh 与名册隔离格用。"""
+    for k in ('office', 'wpscli'):
+        _CAPS.pop(k, None)
+    for k in list(_CAPS):
+        if k.startswith('com_') or k.startswith('side_'):
+            _CAPS.pop(k, None)
+    path = _cache_file()
+    if path:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+
+
+def _env_load():
+    global _ENV_SRC
+    if 'office' in _CAPS:
+        return
+    fp = _env_fingerprint()
+    ent, _why = _cache_read(fp)
+    if ent:
+        _CAPS['office'] = ent['office']
+        _CAPS['wpscli'] = ent.get('wpscli')
+        _ENV_SRC = ('cache', ent.get('age_s', 0), fp[:8])
+        return
+    d = _live_office_probe()
+    w = _wpscli_live()
+    _CAPS['office'], _CAPS['wpscli'] = d, w
+    _ENV_SRC = ('probe' if _cache_file() else 'off', 0, fp[:8])
+    _cache_write(fp, d, w)
+
+
 _OFFICE_PS = r"""
 $ErrorActionPreference='Continue'
 @('WINWORD','EXCEL','POWERPNT') | ForEach-Object {
@@ -358,9 +504,15 @@ def _office_probe():
     再判——可用性以激活为准。理由见 office_suite.ps1 头注释：WPS 的 LocalServer32 在本机
     四个注册视图里都查不到，但三件套都能正常激活干活；照社区那种「跟完整条注册链」的判据
     会在这类机器上全员假阳性。链断（CLSID 零值）单独记 broken，那是 WPS 自动更新写坏注册
-    的形态（报 80040154），提示修 WPS 而不是提示装 Office。"""
+    的形态（报 80040154），提示修 WPS 而不是提示装 Office。
+    0.1.16 起结果随环境指纹落盘（_cache_read/_env_load），命中不再起子进程。"""
     if 'office' in _CAPS:
         return _CAPS['office']
+    _env_load()
+    return _CAPS['office']
+
+
+def _live_office_probe():
     d = {}
     if os.name == 'nt':
         try:
@@ -372,7 +524,6 @@ def _office_probe():
                 d[pid_] = {'clsid': clsid, 'state': st, 'ver': ver, 'name': nm}
         except Exception:
             d = {}
-    _CAPS['office'] = d
     return d
 
 
@@ -476,6 +627,11 @@ def _wpscli():
          所以 App Paths 这条注册最可靠——WPS 自己写它，且不受安装位置影响。"""
     if 'wpscli' in _CAPS:
         return _CAPS['wpscli']
+    _env_load()
+    return _CAPS['wpscli']
+
+
+def _wpscli_live():
     exe = None
     if os.name == 'nt':
         for p in _env_paths('DOC_WORK_WPSCLI'):
@@ -508,7 +664,6 @@ def _wpscli():
             hits = [h for h in hits if os.path.exists(h)]
             if hits:
                 exe = sorted(hits)[-1]      # 版本号目录取最新
-    _CAPS['wpscli'] = exe
     return exe
 
 def _has_word_com():
@@ -624,6 +779,7 @@ def _cap_retry(name):
     import time as _t
     parts = [x for x in name.split('|') if x]
     tries, gap = (3, 6.0) if any(p in COM_CAPS for p in parts) else (2, 1.5)
+    healed = False
     for k in range(tries):
         if _cap(name):
             return True
@@ -632,6 +788,9 @@ def _cap_retry(name):
             for m in [kk for kk in list(sys.modules) if kk.split('.')[0] in roots]:
                 sys.modules.pop(m, None)
             _CAPS.pop(name.split('|')[0], None)      # 同进程缓存的假 False 也要作废，否则重试白做
+            if not healed and _ENV_SRC[0] == 'cache' and any(p in COM_CAPS for p in parts):
+                _cache_clear()   # 盘缓存假阴性自愈：首次重试作废缓存真探一次，之后不再反复
+                healed = True
             _t.sleep(gap)
     return False
 
@@ -1258,9 +1417,36 @@ def cmd_wps_convert(argv):
 
 
 
+def cmd_channel(argv):
+    r"""一行通道结论（0.1.16）：默认路径的探测入口。
+
+    每任务先跑 doctor 全量体检是历史债（用户实测：双通道探测把会话上下文与时间吃穿）。
+    本命令只回一行、命中盘缓存毫秒返回，够路由与交付说明用；全量报告留给 doctor，
+    只在失败排查或环境改动后跑。src 如实报 cache/probe/off 三态。"""
+    if '--refresh' in argv:
+        _cache_clear()
+    _env_load()
+    t = {r: _com_target(r) for r in ('word', 'excel', 'ppt')}
+    w = _wpscli()
+    src, age, f8 = _ENV_SRC
+    if '--json' in argv:
+        obj = {k: {'progid': v[0], 'family': v[1], 'version': v[2]} for k, v in t.items()}
+        obj.update({'wpscli': w or None, 'src': src, 'fp': f8, 'age_s': age})
+        print(json.dumps(obj, ensure_ascii=False))
+        return 0
+    def _fmt(x):
+        return ('%s@%s/%s' % x) if x[0] else 'none'
+    print('CHANNEL word=%s excel=%s ppt=%s wpscli=%s src=%s%s fp=%s' % (
+        _fmt(t['word']), _fmt(t['excel']), _fmt(t['ppt']), (w or 'none'), src,
+        (' age=%ds' % age) if src == 'cache' else '', f8))
+    return 0
+
+
 def cmd_doctor(argv):
     """一次性把「这个会话能用哪条通道」测出来——文档说不清，因为沙箱模式每次都可能不同。"""
     import json
+    if '--refresh' in argv:
+        _cache_clear()
     res = {}
     node, kit, soff = _first(NODE_CANDIDATES), _first(KIT_CANDIDATES), _soffice()
     libs = _pylibs()
@@ -1295,6 +1481,9 @@ def cmd_doctor(argv):
     kind, stamp_path = _identity()
     print('TREE     = %s | SKILL_DIR=%s | 脚本=%s' % (kind, SKILL_DIR, HERE))
     print('STAMP    = ' + _stamp_note(stamp_path))
+    _src, _age, _f8 = _ENV_SRC
+    print('CACHE    = src=%s fp=%s%s | 文件=%s（--refresh 强制重探；DOC_WORK_CACHE=off 关盘层）' % (
+        _src, _f8, (' age=%ds' % _age) if _src == 'cache' else '', _cache_file() or 'off'))
     mfp = os.path.join(HERE, 'regress_manifest.json')
     try:
         print('MANIFEST = %s | 格=%d' % (mfp, len(json.load(open(mfp, encoding='utf-8')).get('cells', []))))
@@ -1454,6 +1643,56 @@ def cmd_selftest(argv):
              and not os.path.exists(os.path.join(hA, SWEEP_PLUGIN)) and not os.path.exists(cA)
              and os.path.isdir(os.path.join(hB, 'skills', 'doc-work'))),
         ]
+
+        # --- 探测缓存判据（0.1.16）：纯合成，不真起 PowerShell 也不真激活 COM（selftest 是 quick 档） ---
+        ck = os.path.join(tmp, 'envcache')
+        os.makedirs(ck, exist_ok=True)
+        _old_cache = os.environ.get('DOC_WORK_CACHE')
+        os.environ['DOC_WORK_CACHE'] = ck
+        try:
+            import time as _tt
+            _efp1, _efp2 = _env_fingerprint(), _env_fingerprint()
+            _fake = {'Word.Application': {'clsid': MS_CLSIDS['Word.Application'],
+                                          'state': 'ok', 'ver': '16.0', 'name': 'Microsoft Word'}}
+            _cache_write(_efp1, _fake, None)
+            _hit, _ = _cache_read(_efp1)
+            _m_fp, _w_fp = _cache_read('f' * 16)
+            with open(os.path.join(ck, 'env.json'), encoding='utf-8') as fh:
+                _raw = json.load(fh)
+            _raw['saved_at'] = _tt.time() - (_TTL_POS + 100)
+            with open(os.path.join(ck, 'env.json'), 'w', encoding='utf-8') as fh:
+                json.dump(_raw, fh)
+            _m_exp, _w_exp = _cache_read(_efp1)
+            with open(os.path.join(ck, 'env.json'), 'w', encoding='utf-8') as fh:
+                fh.write('{garbage')
+            _m_pz, _w_pz = _cache_read(_efp1)
+            os.environ['DOC_WORK_CACHE'] = 'off'
+            _m_off, _w_off = _cache_read(_efp1)
+            os.environ['DOC_WORK_CACHE'] = ck
+            _neg = {'Word.Application': {'clsid': '', 'state': 'noprogid', 'ver': '', 'name': ''}}
+            _cache_write(_efp1, _neg, None)
+            _hit_neg, _ = _cache_read(_efp1)
+            with open(os.path.join(ck, 'env.json'), 'w', encoding='utf-8') as fh:
+                fh.write('{garbage')          # 盘上毒文件不碍重写
+            _cache_write(_efp1, _fake, None)
+            checks += [
+                ('指纹同进程两次相同且 16 位', _efp1 == _efp2 and len(_efp1) == 16),
+                ('有效缓存命中且内容一致', bool(_hit) and _hit.get('office') == _fake),
+                ('指纹漂移判 miss=fp', _m_fp is None and _w_fp == 'fp'),
+                ('超龄正结果判 miss=expired', _m_exp is None and _w_exp == 'expired'),
+                ('毒文件判 miss=poison 不抛', _m_pz is None and _w_pz == 'poison'),
+                ('off 模式判 miss=off', _m_off is None and _w_off == 'off'),
+                ('负结果在短 TTL 内可命中', _hit_neg is not None),
+                ('毒文件不碍重写', os.path.exists(os.path.join(ck, 'env.json'))
+                 and _cache_read(_efp1)[0] is not None),
+            ]
+        except Exception as e:
+            checks.append(('缓存合成判据跑不起来: %s' % str(e)[:60], False))
+        finally:
+            if _old_cache is None:
+                os.environ.pop('DOC_WORK_CACHE', None)
+            else:
+                os.environ['DOC_WORK_CACHE'] = _old_cache
 
         bad_n = 0
         for name, ok in checks:
@@ -2011,6 +2250,7 @@ ROUTES = {
     'word-measure': cmd_word_measure,
     'pptx-measure': cmd_pptx_measure,
     'doctor': cmd_doctor,
+    'channel': cmd_channel,
     'images': lambda a: cmd_pass('ref_images.py', a),
     'selftest': cmd_selftest, 'lint': cmd_lint, 'regress': cmd_regress, 'quick': cmd_quick, 'setup': cmd_setup,
     'sweep': cmd_sweep,
@@ -2018,7 +2258,7 @@ ROUTES = {
 
 
 # 不需要位置参数的子命令；其余子命令空参必须打 usage，不能泄漏内部异常（外部评测 P2-1）
-NO_ARG_SUBS = ('doctor', 'selftest', 'lint', 'regress', 'setup', 'sweep')
+NO_ARG_SUBS = ('doctor', 'channel', 'selftest', 'lint', 'regress', 'setup', 'sweep')
 
 
 def _usage_of(sub):

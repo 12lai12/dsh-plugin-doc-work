@@ -17,7 +17,8 @@
 3. **③ 系统 LibreOffice**（`soffice --headless` 转 PDF ＋ PyMuPDF 光栅化）→ `CHANNEL=lo`。
 
 - **②③是降级通道，线宽/灰线/分页与 Word 有差，必须把 `CHANNEL=` 写进交付说明**，别让读者拿 Kit 图去对 Word 版式。
-- 开局先跑 `docwk.py doctor`：打印 `WORD_COM / KIT / SOFFICE / PYLIBS / PDFLIBS / 建议通道`，据此决定走哪条；`CHANNEL=none` 表示三条都不通，装任一个（见 README 依赖矩阵）。
+- 开局先跑 `docwk.py channel`：一行通道结论（`CHANNEL word=… excel=… ppt=… wpscli=… src=cache|probe|off fp=…`），据此决定走哪条；要逐库看 `WORD_COM / KIT / SOFFICE / PYLIBS / PDFLIBS / 建议通道` 明细时才跑 `docwk.py doctor`。`CHANNEL=none` 表示三条都不通，装任一个（见 README 依赖矩阵）。
+- **探测跨进程缓存（v0.1.16 起）**：`channel`/`doctor` 的 COM 激活结果随环境指纹（9 个 ProgID 的 CLSID、Word.CurVer、C2R 版本、App Paths 与 kwpsconvert 存在性、解释器身份）落盘 `~/.cache/doc-work/env.json`，命中不再起探测子进程；正结果 TTL 14 天、负结果 600 秒（COM 瞬断不被锁成持久假阴）；WPS 静默更新写断注册链会改指纹自动触发重探。`DOC_WORK_CACHE` 指目录（测试隔离）或 `=off` 关盘层；`--refresh` 强制重探。缓存只加速不裁决：探测 ok 但命令里 COM 实际起不来时，以命令失败为准（`_cap_retry` 对盘缓存假阴性会作废重探一次）。
 - 对照两条通道判同一页：`docwk.py render IN.docx --out <任务目录> --pages 1` 看 `CHANNEL=word`，再 `$env:DOCWK_FORCE_KIT='1'` 后重跑（bash 系用 `DOCWK_FORCE_KIT=1`）看 `CHANNEL=kit`。
 
 ## LibreOffice Kit（通道②）
@@ -47,7 +48,7 @@
 - **本节点全部只适用于 Windows。** macOS/Linux 无 COM，直接走通道②③；下面的实操纪律在 Windows 上仍然有效。
 
 ### 装了哪套：判族只认 CLSID 全长，可用性必须真起一次
-- 一条命令看全套：`python scripts/docwk.py doctor` —— `OFFICE = 微软侧 … | WPS 侧 …`（逐 ProgID 真起一次）、`WORD_COM`（连这轮走的是哪一侧一起报）、`WPSCLI` 三行就是本机口径。
+- 一条命令看全套：`python scripts/docwk.py doctor` —— `OFFICE = 微软侧 … | WPS 侧 …`（未命中缓存时逐 ProgID 真起一次）、`WORD_COM`（连这轮走的是哪一侧一起报）、`WPSCLI` 三行就是本机口径；`CACHE` 行报缓存 src/fp/age，v0.1.16 起命中缓存不再起子进程。
 - 手工探针（别照抄别人的结论）：
   ```powershell
   foreach ($p in 'Word.Application','Excel.Application','PowerPoint.Application',
