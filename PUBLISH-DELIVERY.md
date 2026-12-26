@@ -220,3 +220,15 @@ dshmarket 社区目录（awesome-dsh-plugin.com）按 npm 关键词自动收录�
 - npmjs **直连补验留后**：验证时点 `registry.npmjs.org` 本机整域超时（`-/ping` 20s 不通，npmmirror/github 均通——域级连通问题非配置问题，与 GitHub 曾整域断同型）。补验判据一条：网络回后 `Invoke-RestMethod https://registry.npmjs.org/dsh-plugin-doc-work` 出现 `versions['0.1.15'].dist.shasum=97c9866b…` 即全通，不改任何已发事实。
 - 鉴权收口：临时 userconfig 发布后即删并核验不存在（`Test-Path` False）。**待用户**：本次令牌曾明文进会话，请在 npm 网页端撤销重建。
 - [ ] **待用户动作**（0.1.15 已发布，本条改剩收尾）：① 撤销本会话明文令牌（npm 网页端）；② 市场目录文案两处「26 格」随 PR 更新（MARKET-COPY 已改 33 格）；③ npmjs 域恢复后跑「直连补验」一条判据；④ 市场 npm 映射按日探复查缓存条目 `npm` 字段非 null；⑤ 0.1.14 的「自动清场」旧宣称若在市场缓存仍活着，发布说明里按本节口径覆盖。
+
+## v0.1.16（2026-12-26）——探测跨进程缓存「装完即用、之后零探测」
+
+- 触发：两仓 12-25 自盘删除后由用户拍板重开，0.1.15 经 npmjs 官方源恢复；同日用户重装 WPS（12.1.0.30321），发布线首次双套件真机验收。开发详账见工作区《doc-work-项目档案》§20。
+- 真源＝doc-work **v0.1.16（a4aa383）**：门数据 lint 0/0、selftest FAIL 0（含缓存 8 条合成判据）、`regress --full` **35/35 绿 0 红 0 跳**（7 个 wps-* 格史上首跑全绿）。
+- 封装 **b4978cd**：payload＝`git archive v0.1.16` 去 tools/，**76/76 逐 blob hash-object 对账全等**，本版无包壳增补；三口径 76/1,120,141、npm 75/1,120,007、装机 72/1,118,088；`check-version.mjs` 哨兵 PASS。另按 §18 档案迁址决定把仓内旧 `doc-work-项目档案.md` 移出版库（真值住工作区）。
+- tarball：`dsh-plugin-doc-work-0.1.16.tgz` **652,792 B**、sha1 `06b6df8eefe513a3bb81910a6ef56b50de4e0d63`；解包 80 项＝79＋根 LICENSE（1f32458 入仓后 npm 自动随包）；本机痕迹（工号/盘符路径）命中 0、违禁文件 0。留档 `下载\`。
+- GitHub：双仓 main+tag 经 **SSH** 推送并 `ls-remote` 核验（本机 ghfast 代理 DNS 已死；x-access-token 形态的 https 直推中途被连接重置）。
+- npm：捆绑 node 跑 npm-cli 12.2.3（`--userconfig`/`--cache` 隔离于 %TEMP%，不碰全局 npmrc），publish rc=0。三判据第 ~12 分钟齐：packument latest=0.1.16；线上 dist.shasum＝本地 sha1＝下载件 sha1 全等；制品端点 200 且 652,792B 等长。
+- npmmirror：PUT syncs 受理（state=waiting）→95 秒复核 latest=0.1.16、shasum 追平 MATCH=True。国内侧（DSH 默认镜像）可装。
+- dsh-market：条目 zh/en 各加「装完即用、之后零探测」句（465→560 字符），Contents API 提交 fork main（9d30232e）→ **PR #26839** 待人工合并＋日探切源。踩坑记录：跨仓 PR 的 head 必须写 `12lai12:main`，裸 `main` 会被判成上游自身分支报 422「No commits between main and main」。
+- 鉴权收口：临时 userconfig 与 cache 发布后即删并核验不存在；工作区内 gh/npm 令牌文件随 rel\ 临时目录清除。**两令牌曾明文进会话，用户侧应轮换或撤销。**
