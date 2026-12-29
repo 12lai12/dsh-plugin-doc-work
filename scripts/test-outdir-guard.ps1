@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   验证 word_pagepng.ps1 的输出目录保护闸：调用方的无关文件不得被删。
 

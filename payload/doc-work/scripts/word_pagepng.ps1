@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   把 docx 的指定页按「Word 实际版式」导出成 PNG，并断言图数。
 
