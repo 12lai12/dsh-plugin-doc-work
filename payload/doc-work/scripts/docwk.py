@@ -450,7 +450,11 @@ def _cache_clear():
 
 def _env_load():
     global _ENV_SRC
-    if 'office' in _CAPS:
+    # 守卫必须与下面实际填充的键一致。_cap 的失效分支会单独 _CAPS.pop 掉某个键（见本文件
+    # COM_CAPS 之后那行 pop），只看 'office' 就会让被摘掉的 wpscli 永远补不回来，
+    # 下游 _wpscli() 直接取键即 KeyError（2026-12-30 本机 WPS 被卸后 regress 崩在第一个
+    # WPS 格上复现，满档 35 格只跑了 20 格）。
+    if 'office' in _CAPS and 'wpscli' in _CAPS:
         return
     fp = _env_fingerprint()
     ent, _why = _cache_read(fp)
@@ -628,7 +632,7 @@ def _wpscli():
     if 'wpscli' in _CAPS:
         return _CAPS['wpscli']
     _env_load()
-    return _CAPS['wpscli']
+    return _CAPS.get('wpscli')
 
 
 def _wpscli_live():

@@ -74,7 +74,7 @@
 - 门禁实测（改前改后各一轮满档，SKILL §4 要求）：改前（v0.1.7 隔离副本、齐库起跑）**18/18 绿**；改后（工作树）**18/18 绿**；`selftest` FAIL 0；`lint` FAIL 0／WARN 0；`make_fixtures --check` 形态断言 35 项 FAIL 0。
 - **N3 专门验收**：从裸 venv 起跑 `regress --full --cell entry-interpreter`（五步版）＝**GREEN 202s**。v0.1.7 上同一命令是红的（标记被继承→不重解→断言 `[PY]` 落空），这正是报告的一次性修法收不住的那一处。
 - 裸 venv 落点改系统临时目录＋按技能目录取键＋复用前验活后，本格满档耗时 196s→**19s**。
-- 鉴权：临时 userconfig 写在 `%TEMP%\dsh-npm-auth-018.ini`（工作区外、包外），用 `NPM_CONFIG_USERCONFIG` 指过去，`whoami`＝`12lai12` 后 publish，发完即删并确认不存在。本轮令牌曾明文进过会话，**用完请在 npm 侧撤销**。
+- 鉴权：临时 userconfig 写在 `%TEMP%\dsh-npm-auth-018.ini`（工作区外、包外），用 `NPM_CONFIG_USERCONFIG` 指过去，`whoami`＝`12lai12` 后 publish，发完即删并确认不存在。~~本轮令牌曾明文进过会话，用完请在 npm 侧撤销~~ （12-27 凭据口径变更作废）。
 - **发布实况（12-15 19:2x 本地）**：`pnpm publish <tgz>` 回 `✅ Published`（rc=0）。发布后 45 秒复查：`latest` 仍 0.1.7、`…/0.1.8` 版本行 404、tarball HEAD 404——与 0.1.6／0.1.7 同型的元数据与制品分两步放开滞后。已挂后台每 60 秒轮询（≤12 次）；判「装得上」只认 tarball HEAD 200，放开后回填本行。
 
 ## v0.1.9（2026-12-15）——收 v0.1.8 自带的落点副作用
@@ -193,7 +193,7 @@
   packument 与制品分两步放开（0.1.13 同款滞后），制品 HEAD 由轮询确认 200 为终判。npmmirror PUT sync 已受理
   （ok=true）。凭证 `%TEMP%\dsh-npm-auth-0114.ini` 已删并核验不存在。
 - **自用副本永久停同步**（2026-12-16 用户拍板，长期规矩，见 项目档案 §5 纪律四）：修插件的动因是反馈者报问题→改完发出去给用户用；自用那一套已契合——今后任何版本、任何理由都不再动 `_dsh\skills\doc-work`＋`_dsh\scripts\doc-work`，要同步只在用户主动开口时做。本轮曾按旧 runbook 先行同步，已全部回滚（回滚源 `_dsh\备份\doc-work-自用隔离前-20261216-124740`，回滚后私门 lint 0/0、quick 15/15 复验绿）。
-- [ ] **待用户动作**：① 撤销本次 npm 令牌（曾明文进会话）；② 市场条目文案两处「26 格」在目录仓，需随 PR 更新（MARKET-COPY 已改 30 格）；③ npm 放行验讫后收尾：npmmirror PUT sync、市场 npm 映射按 02:23 UTC 日探复查 `npm` 字段。
+- [ ] **待用户动作**：① ~~撤销本次 npm 令牌（曾明文进会话）~~ （12-27 凭据口径变更作废）；② 市场条目文案两处「26 格」在目录仓，需随 PR 更新（MARKET-COPY 已改 30 格）；③ npm 放行验讫后收尾：npmmirror PUT sync、市场 npm 映射按 02:23 UTC 日探复查 `npm` 字段。
 
 ## v0.1.15（2026-12-17）——payload 升到 doc-work v0.1.14（第 10 份 F1–F6 收口＋D3 补修＋第 11 份清场修正）
 
@@ -205,12 +205,12 @@
 - tarball：`dsh-plugin-doc-work-0.1.15.tgz` **645,737 B**、sha1 `97c9866be6aaa7666b0440643c9c5bfc87ebfb49`；解包复核 79 项、payload 75 项、零 .pyc/`_tmp`/`.gitignore`。
 - npm **0.1.15 已发布（2026-12-17 16:3x）**：用户供令牌→临时 userconfig `%TEMP%\dsh-npm-auth-0115.ini`（工作区外）→`pnpm publish .\dsh-plugin-doc-work-0.1.15.tgz --access public --no-git-checks --registry https://registry.npmjs.org` 回 ✅（rc=0，whoami＝12lai12）。**线上门牌经 npmmirror 反证闭环**：`latest=0.1.15`、版本行 `shasum=97c9866be6aaa7666b0440643c9c5bfc87ebfb49` 与本地 tarball sha1 **全等**、time=12-17 08:33:38Z（受理当刻）、镜像制品 `HEAD 200`＋Content-Length 645,737B 同字节——镜像只回显 npmjs 已正式受理的版本，本轮**未卡 staged**。镜像无需 PUT sync（已自动跟上）。
 - npmjs **直连补验留后**：验证时点 `registry.npmjs.org` 本机整域超时（`-/ping` 20s 不通，npmmirror/github 均通——域级连通问题非配置问题，与 GitHub 曾整域断同型）。补验判据一条：网络回后 `Invoke-RestMethod https://registry.npmjs.org/dsh-plugin-doc-work` 出现 `versions['0.1.15'].dist.shasum=97c9866b…` 即全通，不改任何已发事实。
-- 鉴权收口：临时 userconfig 发布后即删并核验不存在（`Test-Path` False）。**待用户**：本次令牌曾明文进会话，请在 npm 网页端撤销重建。
-- [ ] **待用户动作**（0.1.15 已发布，本条改剩收尾）：① 撤销本会话明文令牌（npm 网页端）；② 市场目录文案两处「26 格」随 PR 更新（MARKET-COPY 已改 33 格）；③ npmjs 域恢复后跑「直连补验」一条判据；④ 市场 npm 映射按日探复查缓存条目 `npm` 字段非 null；⑤ 0.1.14 的「自动清场」旧宣称若在市场缓存仍活着，发布说明里按本节口径覆盖。
+- 鉴权收口：临时 userconfig 发布后即删并核验不存在（`Test-Path` False）。~~**待用户**：本次令牌曾明文进会话，请在 npm 网页端撤销重建~~ （12-27 凭据口径变更作废）。
+- [ ] **待用户动作**（0.1.15 已发布，本条改剩收尾）：① ~~撤销本会话明文令牌（npm 网页端）~~ （12-27 凭据口径变更作废）；② 市场目录文案两处「26 格」随 PR 更新（MARKET-COPY 已改 33 格）；③ npmjs 域恢复后跑「直连补验」一条判据；④ 市场 npm 映射按日探复查缓存条目 `npm` 字段非 null；⑤ 0.1.14 的「自动清场」旧宣称若在市场缓存仍活着，发布说明里按本节口径覆盖。
 
 ## v0.1.16（2026-12-26）——探测跨进程缓存「装完即用、之后零探测」
 
-- 触发：两仓 12-25 自盘删除后由用户拍板重开，0.1.15 经 npmjs 官方源恢复；同日用户重装 WPS（12.1.0.30321），发布线首次双套件真机验收。开发详账见工作区《doc-work-项目档案》§20。
+- 触发：两仓 12-25 自盘删除后由用户拍板重开，0.1.15 经 npmjs 官方源恢复；同日用户重装 WPS（12.1.0.30321），发布线首次双套件真机验收。开发账自该档案 §20 迁入（见下）。
 
 ### 开发账（自《doc-work-项目档案》§20 迁入）
 
@@ -236,7 +236,23 @@
 - npm：捆绑 node 跑 npm-cli 12.2.3（`--userconfig`/`--cache` 隔离于 %TEMP%，不碰全局 npmrc），publish rc=0。三判据第 ~12 分钟齐：packument latest=0.1.16；线上 dist.shasum＝本地 sha1＝下载件 sha1 全等；制品端点 200 且 652,792B 等长。
 - npmmirror：PUT syncs 受理（state=waiting）→95 秒复核 latest=0.1.16、shasum 追平 MATCH=True。国内侧（DSH 默认镜像）可装。
 - dsh-market：条目 zh/en 各加「装完即用、之后零探测」句（465→560 字符），Contents API 提交 fork main（9d30232e）→ **PR #26839** 待人工合并＋日探切源。踩坑记录：跨仓 PR 的 head 必须写 `12lai12:main`，裸 `main` 会被判成上游自身分支报 422「No commits between main and main」。
-- 鉴权收口：临时 userconfig 与 cache 发布后即删并核验不存在；工作区内 gh/npm 令牌文件随 rel\ 临时目录清除。**两令牌曾明文进会话，用户侧应轮换或撤销。**
+- 鉴权收口：临时 userconfig 与 cache 发布后即删并核验不存在；工作区内 gh/npm 令牌文件随 rel\ 临时目录清除。~~**两令牌曾明文进会话，用户侧应轮换或撤销。**~~ （12-27 凭据口径变更作废）。
+
+## v0.1.17（2026-12-30）——输出目录保护＋探测缓存守卫，单仓改线首版
+
+- 触发：外部评审 walkinglabs/awesome-deepseek-harness-plugins#184（2026-12-29 sanbuphy）指出 `word_pagepng.ps1` 无条件递归删调用方 `-OutDir` 属数据丢失面，并以此为收录前置；同日跑回归时暴露 `docwk.py` 探测缓存守卫缺陷。
+- 本版同时执行 12-26 拍板的单仓改线：删 `package.json` 的 `docWork.*` 双仓字段；`check-version.mjs` 收敛为单仓断言（包版本＝payload CHANGELOG 首版），三口径计数降级为同屏打印。
+- **`files` 白名单补 `LICENSE`**：0.1.16 及以前的包内根本没有 LICENSE（npm 只强制打进 `package.json`／README），坐实了 dsh.so 报「未找到许可证」的成因（见《收录推广台账》那条）。本版起解包 80 项。
+- 开发账：
+  - **输出目录三道闸**：不存在→交给渲染器自建；存在且为空→删空壳；存在且非空→默认拒绝并退 5，须显式 `-Overwrite` 才清。新增退出码 5 并入 `.SYNOPSIS` 退出码表。
+  - **五例存活测试** `scripts/test-outdir-guard.ps1`（仓库侧门禁，不随包出厂）：拒绝覆盖／同名是文件／成功预览／授权覆盖／失败渲染，真机全绿，断言无关文件在成功预览与失败渲染下都不被删。
+  - **`_env_load()` 守卫修正**：原以 `'office' in _CAPS` 短路，而 `_cap` 失效分支会单独 `_CAPS.pop` 掉键，被摘掉的 `wpscli` 永补不回 → `_wpscli()` 取键 `KeyError`，回归整轮崩断在第一个金山格（满档 35 格只跑完 20、退码 2）。改为两键齐备才短路，取值加固 `.get()`。
+- 门禁实测：`lint` FAIL 0／WARN 0（`ps1=8 带BOM=8`）；`selftest` FAIL 0；`regress --full --strict` **cells=28 绿=28 红=0 跳过=7**——7 格为纯金山通道，本机 WPS 已卸（App Paths 无 `wps.exe`、`KWPS.Application` 未注册、`channel` 报 `wpscli=none`），属**环境性不可验**而非代码问题，经用户 2026-12-30 拍板按此口径发布；`check-all` 165/0/0；`check-version` PASS。
+- 改前备份：`_dsh\备份\word_pagepng-payload-20261229-234032.ps1`、`word_pagepng-本机副本-20261229-234032.ps1`、`docwk-守卫修复前-20261230-001500.py`、`package-0.1.16改前-20261230-001000.json`、`check-version-双仓版-20261230-001200.mjs`。
+- GitHub：`main → 待填`，附身标签 `v0.1.17 → 待填`；推送走 `ssh.github.com:443`（本机 github.com 的 git-over-https 被 reset），`ls-remote` 对账后继续。
+- tarball：`dsh-plugin-doc-work-0.1.17.tgz` **649,609 B**、sha1 `7f1a444656ab751641c035485c1ff9b67819fe40`；解包 80 项（含 LICENSE 与 package.json），零 .pyc／`_tmp`／`.gitignore`。
+- npm：待填。npmmirror：待填。dsh-market：待填。
+
 ## 单仓改线（2026-12-26 用户拍板，即日生效，v0.1.17 起执行）
 
 - **用户原话定调**：dsh-plugin-doc-work 是自始至终唯一的产品；技能真源仓早已主动退役，双仓对账属外部评测驱动的过度工程，此后不再执行。

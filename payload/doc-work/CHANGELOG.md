@@ -2,6 +2,30 @@
 
 遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与语义化版本。
 
+## v0.1.17 - 2026-12-30
+
+输出目录保护版：`word_pagepng.ps1` 不再自动清空调用方传入的 `-OutDir`。外部评审
+（walkinglabs/awesome-deepseek-harness-plugins#184，2026-12-29）指出旧版那一行
+`if (Test-Path $outAbs) { Remove-Item -Recurse -Force ... }` 会在渲染开始前把目录里无关的
+文件一并删掉——`-OutDir` 是必填参数，调用方完全可能把它指到一个已有内容的目录上。
+
+### 变更
+
+- **`word_pagepng.ps1` 输出目录改三道闸**：目录不存在→交给渲染器自建；存在且为空→删掉空壳
+  （Kit 要求目录不存在，删空壳无数据可损）；存在且非空→**默认拒绝执行**，打印
+  `OUTDIR_NOT_EMPTY=` 与两条改法后以退出码 5 结束。确认可覆盖时必须显式加 `-Overwrite`。
+- **新增退出码 5**（输出目录不可安全使用），已并入脚本头 `.SYNOPSIS` 的退出码表。
+  25 个子命令与既有判据一律不动。
+- **`docwk.py` 探测缓存守卫修正**：`_env_load()` 原先只以 `'office' in _CAPS` 作短路条件，而能力
+  失效分支会单独 `_CAPS.pop` 掉某个键——被摘掉的 `wpscli` 因此永远补不回来，`_wpscli()` 取键即
+  `KeyError`，整轮回归崩断在第一个 WPS 格上（本机 WPS 被卸后 2026-12-30 复现：满档 35 格只跑完
+  20 格，退出码 2）。守卫改为两键齐备才短路，`_wpscli()` 取值同时加固为 `.get()`。
+
+### 备注
+
+- 配套的五例存活测试 `test-outdir-guard.ps1`（断言无关文件在成功预览与失败渲染下都不被删）
+  落在插件仓 `scripts/`，属仓库侧门禁，不随 npm 包出厂。
+
 ## v0.1.16 - 2026-12-26
 
 「装完即用、之后零探测」收口版：通道探测结果跨进程缓存。v0.1.15 及以前每次调用都重起 PowerShell
