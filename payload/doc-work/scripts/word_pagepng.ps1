@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
   把 docx 的指定页按「Word 实际版式」导出成 PNG，并断言图数。
 
@@ -12,7 +12,8 @@
     2. PNG 数少于预期时曾退出 0（"渲染成功但没图"）；现在退出码 3。
   Kit 的 --pages 只认逗号列表（1,2,3）不认区间（1-2），本脚本内部已展开。
 
-  退出码：0=全好；2=输入不存在；3=图数不足；4=Word/COM 不可用（受限沙箱，改走 Kit convert）
+  退出码：0=全好；2=输入不存在；3=图数不足；4=Word/COM 不可用（受限沙箱，改走 Kit convert）；
+  5=输出目录非空且未加 -Overwrite——本脚本不再自动清空调用方目录（外部评审 #184，2026-12-29）
 
   2026-12-16 WPS 适配：-App auto（缺省）先试 Word.Application，本机没有或被 WPS 顶替时退到
   KWPS.Application；导 PDF 走 ExportAsFixedFormat(17)，实测 KWPS 与 Word 的 6 参调用签名一致、
@@ -30,7 +31,8 @@ param(
   [string]$NodeExe = "",
   [string]$LoCli = "",
   [string]$PyExe = "",
-  [string]$PidFile = ""
+  [string]$PidFile = "",
+  [switch]$Overwrite
 )
 $ErrorActionPreference = 'Stop'
 
@@ -75,10 +77,24 @@ if ($nums.Count -eq 0) { $nums = @(1) }
 $pageList = ($nums -join ",")
 $expected = $nums.Count
 
-# 输出目录：绝对/相对都认；Kit 要求目录不存在，先清掉
+# 输出目录：绝对/相对都认。Kit 要求目录不存在，历史上这里无条件递归清掉调用方传的目录——
+# 外部评审（walkinglabs/awesome-deepseek-harness-plugins#184，2026-12-29）指出这会在渲染开始前
+# 删掉目录内无关文件，属数据丢失面。现改三道闸：不存在→交给 Kit 自建；存在且为空→删空壳
+# （无数据可损）；存在且非空→默认拒绝（退出码 5），只有显式 -Overwrite 才清。
 if ([System.IO.Path]::IsPathRooted($OutDir)) { $outAbs = [System.IO.Path]::GetFullPath($OutDir) }
 else { $outAbs = [System.IO.Path]::GetFullPath((Join-Path (Get-Location).Path $OutDir)) }
-if (Test-Path -LiteralPath $outAbs) { Remove-Item -Recurse -Force -LiteralPath $outAbs }
+if (Test-Path -LiteralPath $outAbs) {
+  if (-not (Test-Path -LiteralPath $outAbs -PathType Container)) {
+    Write-Output ("OUTDIR_IS_FILE=" + $outAbs + "（同名路径是文件，不能当输出目录）"); exit 5
+  }
+  $stale = @(Get-ChildItem -LiteralPath $outAbs -Force -ErrorAction SilentlyContinue)
+  if (($stale.Count -gt 0) -and (-not $Overwrite)) {
+    Write-Output ("OUTDIR_NOT_EMPTY=" + $outAbs + "（内有 " + $stale.Count + " 项）：不再自动清空调用方目录，以免误删无关文件。")
+    Write-Output '改法二选一：① 换一个空的输出目录；② 确认目录内内容可丢弃时加 -Overwrite。'
+    exit 5
+  }
+  Remove-Item -Recurse -Force -LiteralPath $outAbs
+}
 
 $Target = Resolve-OfficeTarget -Role word -App $App
 if (-not $Target) { Write-Output "NO_WORD_COM: Word.Application 与 KWPS.Application 都没注册（本机既没微软 Word 也没 WPS 文字）"; exit 4 }
