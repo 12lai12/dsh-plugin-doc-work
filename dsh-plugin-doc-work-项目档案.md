@@ -249,9 +249,10 @@
   - **`_env_load()` 守卫修正**：原以 `'office' in _CAPS` 短路，而 `_cap` 失效分支会单独 `_CAPS.pop` 掉键，被摘掉的 `wpscli` 永补不回 → `_wpscli()` 取键 `KeyError`，回归整轮崩断在第一个金山格（满档 35 格只跑完 20、退码 2）。改为两键齐备才短路，取值加固 `.get()`。
 - 门禁实测：`lint` FAIL 0／WARN 0（`ps1=8 带BOM=8`）；`selftest` FAIL 0；`regress --full --strict` **cells=28 绿=28 红=0 跳过=7**——7 格为纯金山通道，本机 WPS 已卸（App Paths 无 `wps.exe`、`KWPS.Application` 未注册、`channel` 报 `wpscli=none`），属**环境性不可验**而非代码问题，经用户 2026-12-30 拍板按此口径发布；`check-all` 165/0/0；`check-version` PASS。
 - 改前备份：`_dsh\备份\word_pagepng-payload-20261229-234032.ps1`、`word_pagepng-本机副本-20261229-234032.ps1`、`docwk-守卫修复前-20261230-001500.py`、`package-0.1.16改前-20261230-001000.json`、`check-version-双仓版-20261230-001200.mjs`。
-- GitHub：`main → 待填`，附身标签 `v0.1.17 → 待填`；推送走 `ssh.github.com:443`（本机 github.com 的 git-over-https 被 reset），`ls-remote` 对账后继续。
+- GitHub：`main → 56f56c3`，附身标签 `v0.1.17 → 56f56c3`（标签对象 `ebceca0`）；推送走 `ssh.github.com:443`（本机 github.com 的 git-over-https 被 reset，`ls-remote` 三向对账一致后才继续）。
 - tarball：`dsh-plugin-doc-work-0.1.17.tgz` **649,609 B**、sha1 `7f1a444656ab751641c035485c1ff9b67819fe40`；解包 80 项（含 LICENSE 与 package.json），零 .pyc／`_tmp`／`.gitignore`。
-- npm：待填。npmmirror：待填。dsh-market：待填。
+- npm：**0.1.17 已发布并三判据齐备**（00:2x 本地，第 3 轮命中，约 2 分钟）——`dist-tags.latest` 已切 0.1.17；线上 `dist.shasum` ＝ 本地 tarball SHA1 ＝ 实际下载件 SHA1（`7f1a444656ab751641c035485c1ff9b67819fe40`）；制品端点 GET 200。执行链：拉 `registry.npmjs.org/npm` packument 取 `dist-tags.latest`（12.2.3）→ 解包跑 `npm-cli.js publish <tgz> --userconfig <临时npmrc> --cache <临时cache>`，`whoami`＝`12lai12`，rc=0。临时 npmrc 用后即删并核验不存在。**注意 npm 自报 `total files: 90` 含目录项，本地解包按文件计为 80**，两个口径别混。
+- dsh-market：**本次无需改条目**——目录仓 `data/plugins/12lai12__dsh-plugin-doc-work.yml` 现文只讲特性（双套件实量、假绿变红、指纹缓存零探测），未涉输出目录行为，与本版一致。顺带结案 12-16 遗留的「文案两处 26 格」待办：现条目已无格数字样。
 
 ## 单仓改线（2026-12-26 用户拍板，即日生效，v0.1.17 起执行）
 
@@ -260,3 +261,11 @@
 - 漂移消除：§16 类环境漂移就此清零——盘上只剩一份发布内容（插件仓 payload\doc-work\）。本档案（含改名提交）连同 `a65f575` 随 v0.1.17 一并推送，不为其单独推送。
 - 教训入册：外部评测的建议是输入不是需求；结构决策与用户本意冲突时，以用户本意为准，执行者有义务当场把漂移摆出来问，而不是照记录继续加固。
 - v0.1.17 bump 待办：删 `package.json` 的 `docWork.*` 双仓字段；`check-version.mjs` 简化为单仓断言（包版本＝CHANGELOG 首版，三口径计数降级为提示）。
+
+## 对外声明与首屏整备（2026-12-30，四仓统一，用户授权直推）
+
+- 口径：README 首屏＝定位语（省你一个下午／想做自己的适配）→ 用法 → 文末 star 语（原话「如果能够节约你一下午的时间，或者让你得到很多的启发，就给我留一颗心」的成稿）；版本流水与试错史**整体迁出 README**，不删减。
+- 本仓：原 README「版本绑定」巨段（含 0.1.16–0.1.13 四段加粗标记与更早叙述）逐段无损迁至新建根文件 `CHANGELOG.md`（迁移前后按段比对通过，远端 4,947B）；README 首屏改为「版本与历史」三行＋指针。推送 `b8db2ce`（main，仅 README.md/CHANGELOG.md，payload 的 v0.1.17 在制品未卷入）。
+- 其余三仓（各自档案不另开节，账在本节）：dsh-doc-write-gate `9f98e02`（README.md/README.zh.md 加定位语＋star 语）；dsh-bulk-session-delete `e7f8328`（经临时 worktree 只动 main 线，本机自用线未触）；doc-work `67b81ca`（定位语＋star 语＋「维护已迁移至本插件仓」横幅＋「装前必读」挪出首屏）。
+- doc-work 冻结线说明：12-26「不 push 不打 tag」禁的是双仓对账与代码恢复，本轮为**用户点名的四仓声明整改**，只提交 README 文档一条，代码树与 tag v0.1.16（a4aa383）未动，不构成双仓复活；其 README 横幅现即指向本仓为唯一发布线。
+- GitHub About 四仓统一中英双语（gh api PATCH --input 落地并回读全等）；写闸旧文案里「三种格式来源」的过期口径就此消失。
