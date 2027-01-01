@@ -1,0 +1,39 @@
+name: publish
+
+# 由 _dsh\scripts\plugin-release\init-ci.ps1 生成：打 tag 即发布，走 Trusted Publishing（OIDC），不需要长期令牌。
+# 前置：npm 网站（包 Settings → Trusted Publisher）或 npm trust github 已把本文件名登记为受信发布者。
+# 本机那条令牌发布的路仍然可用——npm CLI 检测不到 OIDC 环境会自动回落。
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+      - name: 版本一致性与工具链
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          PKG=$(node -p "require('./package.json').version")
+          echo "tag=$TAG  package.json=$PKG  node=$(node -v)  npm=$(npm -v)"
+          if [ "$TAG" != "$PKG" ]; then echo "::error::tag 与 package.json 版本不一致，拒绝发布"; exit 1; fi
+      - name: 门禁
+        run: |
+          node scripts/check-version.mjs
+      - name: 发布
+        run: npm publish --access public
+      - name: 复核 dist-tags
+        run: |
+          sleep 45
+          npm view dsh-plugin-doc-work dist-tags --json
